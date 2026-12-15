@@ -1,0 +1,28 @@
+[project]
+name = "ahanroba-agent"
+version = "0.1.0"
+description = "ahanroba-agent — the sourcing agent: mission brief, iterative search, evidence-based assessment and a shortlist for human approval."
+requires-python = ">=3.14"
+dependencies = [
+  "pydantic>=2.13",
+  "pydantic-settings>=2.15",
+  "sqlalchemy[asyncio]>=2.1",
+  "asyncpg>=0.31",
+  "alembic>=1.20",
+  "httpx>=0.28",
+  "structlog>=26.1",
+  "ahanroba-common",
+]
+
+[project.scripts]
+ahanroba-agent = "ahanroba_agent.__main__:main"
+
+[tool.uv.sources]
+ahanroba-common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ahanroba_agent"
