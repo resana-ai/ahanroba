@@ -1,0 +1,54 @@
+{
+  "name": "@resana/ui",
+  "version": "3.0.0-local.1",
+  "private": true,
+  "description": "Local stand-in for the Resana design system (@resana/ui): brand tokens, left-to-right and right-to-left Radix components and product icons.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./iso": "./src/iso/figure.tsx",
+    "./iso/engine": "./src/iso/engine.ts",
+    "./iso/kit": "./src/iso/kit.ts",
+    "./iso/devices": "./src/iso/devices.ts",
+    "./iso/picture": "./src/iso/picture.tsx",
+    "./iso/device-art": "./src/iso/device-art.tsx",
+    "./iso.css": "./src/iso/iso.css",
+    "./date-picker": "./src/date-picker.tsx",
+    "./page-art": "./src/page-art.tsx",
+    "./section-title": "./src/section-title.tsx",
+    "./topics": "./src/topics.ts",
+    "./refine": "./src/refine.tsx",
+    "./refine.css": "./src/refine.css",
+    "./styles.css": "./src/styles.css",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsgo --noEmit",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cmdk": "1.1.1",
+    "lucide-react": "1.53.0",
+    "radix-ui": "1.7.0",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.12.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "typescript-eslint": "8.71.1"
+  }
+}
