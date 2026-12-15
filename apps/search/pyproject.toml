@@ -1,0 +1,29 @@
+[project]
+name = "ahanroba-search"
+version = "0.1.0"
+description = "ahanroba-search — natural-language hybrid search over the org bank (OpenSearch BM25 + Qdrant vectors, RRF, rerank) and the discoverable Resana network."
+requires-python = ">=3.14"
+dependencies = [
+  "fastapi[standard]>=0.142",
+  "pydantic>=2.13",
+  "pydantic-settings>=2.15",
+  "httpx>=0.28",
+  "redis>=8.1",
+  "opensearch-py[async]>=3.0",
+  "qdrant-client>=1.15",
+  "structlog>=26.1",
+  "ahanroba-common",
+]
+
+[project.scripts]
+ahanroba-search = "ahanroba_search.__main__:main"
+
+[tool.uv.sources]
+ahanroba-common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ahanroba_search"
