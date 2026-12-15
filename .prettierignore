@@ -1,0 +1,29 @@
+**/.next
+**/node_modules
+**/playwright-report
+**/test-results
+pnpm-lock.yaml
+uv.lock
+contracts/openapi
+contracts/events
+apps/web/src/lib/api/schema.d.ts
+*.md
+platform/core/src/resana_core/templates
+prompts
+**/coverage
+deploy/helm/*/templates
+.schemathesis
+schemathesis-report
+docs/configuration.md
+# The Core guide generators own the public reader, architecture and manuals.
+/docs/explore.html
+/docs/architecture/explore.html
+/docs/architecture/system.json
+/apps/web/public/reference/
+/apps/web/src/components/feature-chapters.ts
+
+# agent_actions.py generates the tool catalogue in the product manifest.
+/deploy/resana/product.yaml
+
+# the Resana Hire Stack bundle, identical in all six repositories and formatted in its source
+ecosystem
