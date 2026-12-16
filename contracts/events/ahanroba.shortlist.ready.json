@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ahanroba.resana.ai/contracts/events/ahanroba.shortlist.ready.json",
+  "title": "ahanroba.shortlist.ready",
+  "description": "CloudEvents 1.0 envelope published on the ahanroba.shortlist topic",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]{2,6}_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "type": {
+      "const": "ahanroba.shortlist.ready"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string"
+    },
+    "data": {
+      "properties": {
+        "mission_id": {
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "items_count": {
+          "title": "Items Count",
+          "type": "integer"
+        },
+        "sources": {
+          "$ref": "#/$defs/ShortlistSources"
+        },
+        "status": {
+          "enum": [
+            "shortlist_ready",
+            "budget_exhausted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "approval_request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Request Id"
+        }
+      },
+      "required": [
+        "mission_id",
+        "tenant_id",
+        "items_count",
+        "sources",
+        "status"
+      ],
+      "title": "ShortlistReady",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "ShortlistSources": {
+      "properties": {
+        "own": {
+          "title": "Own",
+          "type": "integer"
+        },
+        "network": {
+          "title": "Network",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "own",
+        "network"
+      ],
+      "title": "ShortlistSources",
+      "type": "object"
+    }
+  },
+  "x-topic": "ahanroba.shortlist"
+}

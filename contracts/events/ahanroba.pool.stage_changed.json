@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ahanroba.resana.ai/contracts/events/ahanroba.pool.stage_changed.json",
+  "title": "ahanroba.pool.stage_changed",
+  "description": "CloudEvents 1.0 envelope published on the ahanroba.pool topic",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]{2,6}_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "type": {
+      "const": "ahanroba.pool.stage_changed"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string"
+    },
+    "data": {
+      "properties": {
+        "pool_id": {
+          "title": "Pool Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "talent_ref": {
+          "title": "Talent Ref",
+          "type": "string"
+        },
+        "from_stage": {
+          "enum": [
+            "new",
+            "contacted",
+            "replied",
+            "interested",
+            "not_now",
+            "not_a_fit",
+            "handed_off"
+          ],
+          "title": "From Stage",
+          "type": "string"
+        },
+        "to_stage": {
+          "enum": [
+            "new",
+            "contacted",
+            "replied",
+            "interested",
+            "not_now",
+            "not_a_fit",
+            "handed_off"
+          ],
+          "title": "To Stage",
+          "type": "string"
+        },
+        "changed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "User who moved the person; null when automatic",
+          "title": "Changed By"
+        },
+        "reason": {
+          "description": "manual, message_delivered, reply:<class> or kadr",
+          "title": "Reason",
+          "type": "string"
+        },
+        "changed_at": {
+          "format": "date-time",
+          "title": "Changed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pool_id",
+        "tenant_id",
+        "talent_ref",
+        "from_stage",
+        "to_stage",
+        "changed_by",
+        "reason",
+        "changed_at"
+      ],
+      "title": "PoolStageChanged",
+      "type": "object"
+    }
+  },
+  "$defs": {},
+  "x-topic": "ahanroba.pool"
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ahanroba.resana.ai/contracts/events/ahanroba.talent.imported.json",
+  "title": "ahanroba.talent.imported",
+  "description": "CloudEvents 1.0 envelope published on the ahanroba.talent topic",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]{2,6}_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "type": {
+      "const": "ahanroba.talent.imported"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string"
+    },
+    "data": {
+      "properties": {
+        "batch_id": {
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "created": {
+          "title": "Created",
+          "type": "integer"
+        },
+        "merged": {
+          "title": "Merged",
+          "type": "integer"
+        },
+        "failed": {
+          "title": "Failed",
+          "type": "integer"
+        },
+        "unknown_basis": {
+          "title": "Unknown Basis",
+          "type": "integer"
+        },
+        "source_type": {
+          "title": "Source Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "batch_id",
+        "tenant_id",
+        "created",
+        "merged",
+        "failed",
+        "unknown_basis",
+        "source_type"
+      ],
+      "title": "TalentImported",
+      "type": "object"
+    }
+  },
+  "$defs": {},
+  "x-topic": "ahanroba.talent"
+}
