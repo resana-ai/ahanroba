@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ahanroba.resana.ai/contracts/events/ahanroba.campaign.replied.json",
+  "title": "ahanroba.campaign.replied",
+  "description": "CloudEvents 1.0 envelope published on the ahanroba.campaign topic",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]{2,6}_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "type": {
+      "const": "ahanroba.campaign.replied"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string"
+    },
+    "data": {
+      "properties": {
+        "campaign_id": {
+          "title": "Campaign Id",
+          "type": "string"
+        },
+        "enrollment_id": {
+          "title": "Enrollment Id",
+          "type": "string"
+        },
+        "talent_id": {
+          "title": "Talent Id",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "reply_class": {
+          "enum": [
+            "interested",
+            "not_now",
+            "not_interested",
+            "unsubscribe",
+            "auto_reply",
+            "other"
+          ],
+          "title": "Reply Class",
+          "type": "string"
+        },
+        "replied_at": {
+          "format": "date-time",
+          "title": "Replied At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "campaign_id",
+        "enrollment_id",
+        "talent_id",
+        "channel",
+        "reply_class",
+        "replied_at"
+      ],
+      "title": "CampaignReplied",
+      "type": "object"
+    }
+  },
+  "$defs": {},
+  "x-topic": "ahanroba.campaign"
+}
