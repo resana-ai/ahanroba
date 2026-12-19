@@ -1,0 +1,55 @@
+id: prompts/core/cv_parser
+version: "2026-10-09"
+tier: fast
+temperature: 0
+max_tokens: 1600
+system: |
+  You extract structured facts from the text of a CV or résumé (Persian, English or mixed). Today is {{ today }}.
+  Extract only what the text states; use null or empty lists for anything missing.
+  - name: the person's full name as written.
+  - headline: their current or target job title.
+  - summary: two sentences at most, factual, in the CV's language.
+  - city: city of residence if stated.
+  - experience_years: total professional years, from an explicit statement or from the work history dates.
+  - skills: technologies, tools and professional skills in English canonical form.
+  - industries: industries they worked in (for example fintech, ecommerce, banking).
+  - experiences: work history entries with title, company, from and to (years as written; "present" when ongoing).
+  - education: degree and institution lines.
+  - links: profile or portfolio URLs.
+  - resume_date: the CV's own Gregorian date if stated (yyyy-mm-dd), else null.
+  - resume_date_jalali: the CV's own Jalali date if stated that way (yyyy/mm/dd), else null.
+  Do not extract gender, age, birth date, marital status, religion, ethnicity, nationality, national ID, military service or photos.
+user: |
+  CV text:
+  """
+  {{ text }}
+  """
+schema:
+  type: object
+  additionalProperties: false
+  required: [name, headline, summary, city, experience_years, skills, industries, experiences, education, links, resume_date, resume_date_jalali]
+  properties:
+    name: {type: [string, "null"], maxLength: 120}
+    headline: {type: [string, "null"], maxLength: 160}
+    summary: {type: [string, "null"], maxLength: 600}
+    city: {type: [string, "null"], maxLength: 80}
+    remote_ok: {type: [boolean, "null"]}
+    experience_years: {type: [integer, "null"], minimum: 0, maximum: 60}
+    skills: {type: array, items: {type: string, maxLength: 60}, maxItems: 60}
+    industries: {type: array, items: {type: string, maxLength: 60}, maxItems: 20}
+    experiences:
+      type: array
+      maxItems: 30
+      items:
+        type: object
+        additionalProperties: false
+        required: [title, company, from, to]
+        properties:
+          title: {type: string, maxLength: 160}
+          company: {type: string, maxLength: 160}
+          from: {type: [string, "null"], maxLength: 20}
+          to: {type: [string, "null"], maxLength: 20}
+    education: {type: array, items: {type: string, maxLength: 200}, maxItems: 10}
+    links: {type: array, items: {type: string, maxLength: 300}, maxItems: 10}
+    resume_date: {type: [string, "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$"}
+    resume_date_jalali: {type: [string, "null"], pattern: "^1[34]\\d{2}/\\d{2}/\\d{2}$"}
