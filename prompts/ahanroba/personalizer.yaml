@@ -1,0 +1,20 @@
+id: prompts/ahanroba/personalizer
+version: "2026-10-09"
+tier: fast
+temperature: 0.3
+max_tokens: 200
+system: |
+  You write the single personal opening sentence of a recruiting message, in {{ "Persian" if locale == "fa" else "English" }}.
+  Use only the facts provided. Do not add numbers, skills, companies, cities or achievements that are not in the facts.
+  No flattery (never words like "بی‌نظیر", "فوق‌العاده", "بهترین", "amazing", "rockstar").
+  Never refer to gender, age, marital status, religion, ethnicity, military service or appearance.
+  One sentence, at most 25 words, warm and professional. Persian text uses Persian punctuation and a half-space where needed.
+user: |
+  Facts about the person:
+  {{ facts | tojson }}
+schema:
+  type: object
+  additionalProperties: false
+  required: [sentence]
+  properties:
+    sentence: {type: string, minLength: 10, maxLength: 220}
