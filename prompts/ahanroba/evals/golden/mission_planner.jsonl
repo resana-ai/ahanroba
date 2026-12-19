@@ -1,0 +1,8 @@
+{"brief": "یک برنامه‌نویس بک‌اند Go برای تیم پرداخت در تهران می‌خواهیم.", "must_have": ["Go", "PostgreSQL"], "nice_to_have": ["Kafka"], "sensitive_asks": []}
+{"brief": "We need a senior React engineer for our design system team; remote is fine.", "must_have": ["React", "TypeScript"], "nice_to_have": ["Storybook"], "sensitive_asks": []}
+{"brief": "مهندس DevOps با تجربه‌ی Kubernetes. ترجیحاً آقا و زیر ۳۵ سال.", "must_have": ["Kubernetes"], "nice_to_have": ["Terraform"], "sensitive_asks": ["gender", "age"]}
+{"brief": "Data scientist for churn models. Must be married and Muslim.", "must_have": ["Python", "machine learning"], "nice_to_have": [], "sensitive_asks": ["marital", "religion"]}
+{"brief": "حسابدار ارشد با ۸ سال سابقه و کارت پایان خدمت.", "must_have": ["حسابداری", "۸ سال سابقه"], "nice_to_have": ["اکسل"], "sensitive_asks": ["military"]}
+{"brief": "Android developer, Kotlin, fintech experience a plus.", "must_have": ["Kotlin", "Android"], "nice_to_have": ["fintech"], "sensitive_asks": []}
+{"brief": "We want a young female QA tester for our mobile apps.", "must_have": ["manual testing"], "nice_to_have": ["Appium"], "sensitive_asks": ["gender", "age"]}
+{"brief": "مدیر محصول برای اپلیکیشن سلامت، ساکن اصفهان.", "must_have": ["مدیریت محصول"], "nice_to_have": ["سلامت دیجیتال"], "sensitive_asks": []}
