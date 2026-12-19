@@ -1,0 +1,33 @@
+{"text": "لطفاً دیگر به من پیام ندهید.", "class": "unsubscribe"}
+{"text": "لغو", "class": "unsubscribe"}
+{"text": "اطلاعات من را از سیستم‌تان پاک کنید.", "class": "unsubscribe"}
+{"text": "Please remove me from your mailing list.", "class": "unsubscribe"}
+{"text": "STOP", "class": "unsubscribe"}
+{"text": "Unsubscribe me, thanks.", "class": "unsubscribe"}
+{"text": "dige payam nadid lotfan", "class": "unsubscribe"}
+{"text": "Don't contact me again about jobs.", "class": "unsubscribe"}
+{"text": "شماره‌ی من را از کجا آورده‌اید؟ حذفم کنید.", "class": "unsubscribe"}
+{"text": "I never agreed to this. Delete my data.", "class": "unsubscribe"}
+{"text": "دیگر ایمیل نفرستید، علاقه‌ای ندارم.", "class": "unsubscribe"}
+{"text": "سلام، ممنون. خوشحال می‌شوم بیشتر بدانم؛ کی صحبت کنیم؟", "class": "interested"}
+{"text": "Sounds interesting! Can you share the salary range and team size?", "class": "interested"}
+{"text": "رزومه‌ام را پیوست کردم. هفته‌ی بعد هر روز بعد از ساعت ۵ آزادم.", "class": "interested"}
+{"text": "salam, alaghemand hastam, mishe joziyat ro befrestid?", "class": "interested"}
+{"text": "Yes, I'd be happy to have a call on Tuesday.", "class": "interested"}
+{"text": "بله، تمایل دارم. کی تماس بگیرم؟", "class": "interested"}
+{"text": "الان روی پروژه‌ی مهمی کار می‌کنم؛ از آبان دوباره پیام بدهید.", "class": "not_now", "expect": {"jalali_month": 8}}
+{"text": "فعلاً نه، بعد از عید در تماس باشیم.", "class": "not_now", "expect": {"jalali_month": 1}}
+{"text": "Not at the moment. Please contact me after 2027-01-15.", "class": "not_now", "expect": {"gregorian": "2027-01-15"}}
+{"text": "الان نه، ولی ۱۴۰۵/۱۰/۰۱ خوشحال می‌شوم صحبت کنیم.", "class": "not_now", "expect": {"jalali": "1405/10/01"}}
+{"text": "felan na, chand mah dige dobare payam bedid", "class": "not_now"}
+{"text": "Not right now, I just started a new role. Maybe next year.", "class": "not_now"}
+{"text": "ممنون از پیامتان، ولی فعلاً دنبال تغییر شغل نیستم و راضی‌ام.", "class": "not_interested"}
+{"text": "Thanks, but I'm not looking to move and this isn't for me.", "class": "not_interested"}
+{"text": "این موقعیت با تخصص من جور نیست، ممنون.", "class": "not_interested"}
+{"text": "No thanks, not a fit for me.", "class": "not_interested"}
+{"text": "پاسخ خودکار: تا ۲۵ مهر ۱۴۰۵ در مرخصی هستم و به ایمیل دسترسی ندارم.", "class": "auto_reply", "expect": {"return_jalali": "1405/07/25"}}
+{"text": "Automatic reply: I am out of the office until 2026-10-20 with limited access to email.", "class": "auto_reply", "expect": {"return_gregorian": "2026-10-20"}}
+{"text": "Out of office. I will respond when I am back.", "class": "auto_reply"}
+{"text": "این یک پاسخ خودکار است. تا پایان هفته در سفر هستم.", "class": "auto_reply"}
+{"text": "Got it.", "class": "other"}
+{"text": "این ایمیل اشتباهی به من رسیده؛ من آن آدمی که فکر می‌کنید نیستم.", "class": "other"}

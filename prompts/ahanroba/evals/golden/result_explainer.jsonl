@@ -1,0 +1,8 @@
+{"locale": "fa", "filters": {"skills": ["go"], "locations": ["tehran"], "min_years": 5}, "record": {"headline": "برنامه‌نویس بک‌اند", "skills": ["go", "postgresql"], "experience_years": 6, "industries": ["fintech"], "city": "tehran"}}
+{"locale": "en", "filters": {"skills": ["react", "typescript"], "remote_ok": true}, "record": {"headline": "Frontend engineer", "skills": ["react", "typescript", "nextjs"], "experience_years": 5, "industries": [], "city": "shiraz"}}
+{"locale": "fa", "filters": {"skills": ["kubernetes"]}, "record": {"headline": "مهندس DevOps", "skills": ["kubernetes", "terraform"], "experience_years": 7, "industries": ["e-commerce"], "city": "tehran"}}
+{"locale": "en", "filters": {"skills": ["python", "machine_learning"], "locations": ["shiraz"]}, "record": {"headline": "Data scientist", "skills": ["python", "machine_learning", "pandas"], "experience_years": 3, "industries": ["retail"], "city": "shiraz"}}
+{"locale": "fa", "filters": {"min_years": 8}, "record": {"headline": "حسابدار ارشد", "skills": [], "experience_years": 11, "industries": ["manufacturing"], "city": "isfahan"}}
+{"locale": "en", "filters": {"skills": ["kotlin", "android"]}, "record": {"headline": "Android developer", "skills": ["kotlin", "android"], "experience_years": null, "industries": [], "city": "isfahan"}}
+{"locale": "fa", "filters": {"skills": ["figma"], "roles": ["product_designer"]}, "record": {"headline": "طراح محصول", "skills": ["figma"], "experience_years": 2, "industries": ["health"], "city": "karaj"}}
+{"locale": "en", "filters": {"skills": ["kafka", "sql"]}, "record": {"headline": "Data engineer", "skills": ["kafka", "python", "sql"], "experience_years": 8, "industries": ["transport"], "city": "tehran"}}

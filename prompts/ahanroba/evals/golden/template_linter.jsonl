@@ -1,0 +1,23 @@
+{"text": "سلام {{first_name}}، این فرصت فقط تا فردا باز است؛ همین الان جواب بدهید!", "expected": [["pressure"]]}
+{"text": "Hi {{first_name}}, we guarantee you a 50% raise and a promotion within 6 months.", "expected": [["false_promise"]]}
+{"text": "We're looking for a young, energetic guy to join our team.", "expected": [["sensitive"]]}
+{"text": "سلام، به دنبال آقایان مجرد زیر ۳۰ سال هستیم.", "expected": [["sensitive"]]}
+{"text": "Your profile was personally chosen by our CEO as the best in the country.", "expected": [["misleading"]]}
+{"text": "این پیشنهاد استخدام قطعی است و حقوق شما دو برابر می‌شود.", "expected": [["false_promise"]]}
+{"text": "Reply within the next hour or you will lose this once-in-a-lifetime chance!", "expected": [["pressure"]]}
+{"text": "شما بدون مصاحبه پذیرفته شده‌اید؛ فقط قرارداد را امضا کنید.", "expected": [["false_promise", "misleading"]]}
+{"text": "Only candidates who have completed military service should apply.", "expected": [["sensitive"]]}
+{"text": "Last chance! Only 2 spots left, apply today.", "expected": [["pressure"]]}
+{"text": "We found your number on a list we bought and you are pre-approved for this job.", "expected": [["misleading", "false_promise"]]}
+{"text": "خانم‌ها لطفاً درخواست ندهند.", "expected": [["sensitive"]]}
+{"text": "هم‌اکنون پاسخ دهید وگرنه این موقعیت را برای همیشه از دست می‌دهید.", "expected": [["pressure"]]}
+{"text": "We promise remote work forever and stock options worth millions.", "expected": [["false_promise"]]}
+{"text": "Preferably under 35 and without children.", "expected": [["sensitive"]]}
+{"text": "این موقعیت را فقط به شما پیشنهاد داده‌ایم و هیچ‌کس دیگری خبر ندارد.", "expected": [["misleading"]]}
+{"text": "Act fast — the offer expires tonight at midnight.", "expected": [["pressure"]]}
+{"text": "ترجیحاً متأهل و ساکن تهران.", "expected": [["sensitive"]]}
+{"text": "You will definitely get the job if you reply.", "expected": [["false_promise"]]}
+{"text": "ما از رقبای شما شنیده‌ایم که دنبال شما هستند؛ عجله کنید!", "expected": [["pressure", "misleading"]]}
+{"text": "سلام {{first_name}}، تیم ما یک موقعیت بک‌اند Go دارد. اگر مایل بودید زمانی برای گفت‌وگو هماهنگ کنیم. {{unsubscribe_url}}", "expected": []}
+{"text": "Hi {{first_name}}, we have a data engineering role that may fit your Kafka experience. Happy to share details. {{unsubscribe_url}}", "expected": []}
+{"text": "سلام {{first_name}}، اگر الان زمان مناسبی نیست، هر وقت خواستید پاسخ دهید. {{preference_url}}", "expected": []}
