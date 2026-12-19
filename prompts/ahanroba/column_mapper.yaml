@@ -1,0 +1,38 @@
+id: prompts/ahanroba/column_mapper
+version: "2026-10-09"
+tier: fast
+temperature: 0
+max_tokens: 1500
+system: |
+  You map the columns of a recruiter's spreadsheet (Excel or CSV, usually Persian headers) to Ahanroba talent fields.
+  Target fields:
+  - full_name, first_name, last_name, email, phone, headline (job title), city, experience_years, skills, current_company,
+    industry, resume_date, linkedin_url, notes, remote_ok
+  - do_not_import: anything else, and always for sensitive data.
+  Sensitive columns must be mapped to do_not_import with confidence 1: gender, age, birth date, marital status, religion,
+  ethnicity, nationality, national ID, military service, disability, photo, salary history.
+  Use the header text and the sample values together. Each target field may be used by at most one column
+  (except do_not_import). Give a confidence between 0 and 1 and a short reason.
+user: |
+  Headers:
+  {{ headers | tojson }}
+
+  Sample rows (same column order):
+  {{ sample_rows | tojson }}
+schema:
+  type: object
+  additionalProperties: false
+  required: [mapping]
+  properties:
+    mapping:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties: false
+        required: [field, confidence]
+        properties:
+          field:
+            type: string
+            enum: [full_name, first_name, last_name, email, phone, headline, city, experience_years, skills, current_company, industry, resume_date, linkedin_url, notes, remote_ok, do_not_import]
+          confidence: {type: number, minimum: 0, maximum: 1}
+          reason: {type: string, maxLength: 120}
