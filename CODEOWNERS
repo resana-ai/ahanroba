@@ -1,0 +1,9 @@
+*                         @resana-ai/hire
+/apps/web/                @resana-ai/hire @resana-ai/design
+/packages/ui/             @resana-ai/design
+/platform/core/           @resana-ai/platform
+/packages/py-common/      @resana-ai/hire @resana-ai/platform
+/prompts/                 @resana-ai/hire @resana-ai/ai
+/deploy/                  @resana-ai/hire @resana-ai/sre
+/.github/                 @resana-ai/sre
+/contracts/               @resana-ai/hire @resana-ai/platform
