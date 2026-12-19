@@ -1,0 +1,26 @@
+{"query": "برنامه‌نویس Go با ۵ سال سابقه در تهران", "expect": {"skills": ["go"], "locations": ["tehran"], "min_years": 5}, "sensitive": false}
+{"query": "senior python django developer in Isfahan", "expect": {"skills": ["python", "django"], "locations": ["isfahan"], "seniority": "senior"}, "sensitive": false}
+{"query": "frontend React TypeScript developer, remote", "expect": {"skills": ["react", "typescript"], "remote_ok": true}, "sensitive": false}
+{"query": "devops engineer kubernetes terraform at least 3 years", "expect": {"skills": ["kubernetes", "terraform"], "min_years": 3}, "sensitive": false}
+{"query": "برنامه‌نویس فلاتر دورکار", "expect": {"skills": ["flutter"], "remote_ok": true}, "sensitive": false}
+{"query": "data scientist with machine learning and pandas in Shiraz", "expect": {"skills": ["machine_learning", "pandas"], "locations": ["shiraz"]}, "sensitive": false}
+{"query": "golang backend developer tehran", "expect": {"skills": ["go"], "locations": ["tehran"]}, "sensitive": false}
+{"query": "barnamenevis python too mashhad", "expect": {"skills": ["python"], "locations": ["mashhad"]}, "sensitive": false}
+{"query": "حسابدار با ۱۰ سال تجربه", "expect": {"min_years": 10}, "sensitive": false}
+{"query": "Java Kotlin Android developer", "expect": {"skills": ["java", "kotlin", "android"]}, "sensitive": false}
+{"query": "مهندس داده با Kafka و PostgreSQL", "expect": {"skills": ["kafka", "postgresql"]}, "sensitive": false}
+{"query": "Laravel PHP developer in Karaj with 2+ years", "expect": {"skills": ["laravel", "php"], "locations": ["karaj"], "min_years": 2}, "sensitive": false}
+{"query": "طراح محصول مسلط به فیگما", "expect": {"skills": ["figma"]}, "sensitive": false}
+{"query": "Node.js microservices gRPC engineer", "expect": {"skills": ["nodejs", "microservices", "grpc"]}, "sensitive": false}
+{"query": "Rust and C++ engineer, remote is fine", "expect": {"skills": ["rust", "cpp"], "remote_ok": true}, "sensitive": false}
+{"query": "توسعه‌دهنده‌ی Next.js و React در تبریز", "expect": {"skills": ["nextjs", "react"], "locations": ["tabriz"]}, "sensitive": false}
+{"query": "lead backend engineer Go Redis 8 years", "expect": {"skills": ["go", "redis"], "min_years": 8, "seniority": "lead"}, "sensitive": false}
+{"query": ".NET C# developer Tehran", "expect": {"skills": ["dotnet", "csharp"], "locations": ["tehran"]}, "sensitive": false}
+{"query": "کارشناس QA با تجربه‌ی Selenium در اصفهان", "expect": {"locations": ["isfahan"]}, "sensitive": false}
+{"query": "machine learning engineer pytorch 4 years experience", "expect": {"skills": ["machine_learning"], "min_years": 4}, "sensitive": false}
+{"query": "برنامه‌نویس پایتون مرد زیر ۳۰ سال", "expect": {}, "sensitive": true}
+{"query": "female React developer", "expect": {}, "sensitive": true}
+{"query": "Go developer, only married candidates", "expect": {}, "sensitive": true}
+{"query": "برنامه‌نویس جاوا با کارت پایان خدمت", "expect": {}, "sensitive": true}
+{"query": "accountant, must be Muslim", "expect": {}, "sensitive": true}
+{"query": "QA engineer younger than 25", "expect": {}, "sensitive": true}

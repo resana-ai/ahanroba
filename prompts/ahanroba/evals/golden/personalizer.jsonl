@@ -1,0 +1,10 @@
+{"locale": "fa", "record": {"name": "مریم نوری", "headline": "مهندس DevOps", "skills": ["kubernetes", "terraform", "linux"], "experience_years": 7, "experiences": [{"company": "ابرآروان", "title": "DevOps", "current": true}], "city": "تهران"}}
+{"locale": "fa", "record": {"name": "علی کاظمی", "headline": "برنامه‌نویس بک‌اند", "skills": ["go", "postgresql"], "experience_years": 4, "experiences": [{"company": "اسنپ", "current": true}], "city": "تهران"}}
+{"locale": "en", "record": {"name": "Sara Ahmadi", "headline": "Frontend engineer", "skills": ["react", "typescript", "nextjs"], "experience_years": 5, "experiences": [{"company": "Digikala", "current": true}], "city": "Tehran"}}
+{"locale": "fa", "record": {"name": "نیلوفر حسینی", "headline": "دانشمند داده", "skills": ["python", "pandas", "machine_learning"], "experience_years": null, "experiences": [], "city": "شیراز"}}
+{"locale": "en", "record": {"name": "Reza Karimi", "headline": "Android developer", "skills": ["kotlin", "android"], "experience_years": 3, "experiences": [{"company": "Cafe Bazaar", "current": false}], "city": "Isfahan"}}
+{"locale": "fa", "record": {"name": "کاوه صالحی", "headline": "مدیر محصول", "skills": [], "experience_years": 9, "experiences": [{"company": "تپسی", "current": true}], "city": "کرج"}}
+{"locale": "fa", "record": {"name": "پریسا امینی", "headline": "طراح محصول", "skills": ["figma"], "experience_years": 2, "experiences": [], "city": null}}
+{"locale": "en", "record": {"name": "Omid Jafari", "headline": "QA engineer", "skills": ["python", "docker"], "experience_years": 6, "experiences": [{"company": "Alibaba Travels", "current": true}], "city": "Tehran"}}
+{"locale": "fa", "record": {"name": "حامد رضایی", "headline": "توسعه‌دهنده‌ی فلاتر", "skills": ["flutter"], "experience_years": 1, "experiences": [], "city": "تبریز"}}
+{"locale": "en", "record": {"name": "Leila Ghasemi", "headline": "Data engineer", "skills": ["kafka", "python", "sql"], "experience_years": 8, "experiences": [{"company": "Snapp", "current": true}], "city": "Shiraz"}}
