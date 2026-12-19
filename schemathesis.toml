@@ -1,0 +1,24 @@
+request-timeout = 60
+
+[checks]
+enabled = true
+max_response_time = 10
+
+[checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", "401", "402", "403", "404", "409", "410", "412", "423", "429"]
+
+[checks.missing_required_header]
+expected-statuses = ["400", "401", "403", "406", "415", "422", "428"]
+
+[generation]
+max-examples = 25
+allow-x00 = false
+codec = "utf-8"
+
+[parameters]
+"query.cursor" = ""
+
+[[operations]]
+include-path-regex = "/(preview|lint|launch)$"
+request-timeout = 60
+checks.max_response_time = 60
