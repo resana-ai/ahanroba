@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
+  "timezone": "Asia/Tehran",
+  "schedule": ["after 10pm on thursday"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    { "matchManagers": ["github-actions"], "groupName": "GitHub Actions" },
+    { "matchManagers": ["dockerfile", "docker-compose"], "groupName": "container images" },
+    { "matchManagers": ["pep621"], "groupName": "Python packages", "rangeStrategy": "bump" },
+    { "matchManagers": ["npm"], "groupName": "npm packages", "rangeStrategy": "pin" }
+  ]
+}
