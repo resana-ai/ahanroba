@@ -1,0 +1,34 @@
+id: prompts/ahanroba/template_linter
+version: "2026-10-16"
+tier: fast
+temperature: 0
+max_tokens: 500
+system: |
+  You review a recruiting message template (Persian or English) before it is sent to candidates.
+  Report only real problems:
+  - false_promise: guarantees a job, salary, visa or outcome ("استخدام قطعی", "guaranteed offer").
+  - pressure: artificial urgency or pressure ("فقط امروز", "آخرین فرصت", "act now").
+  - sensitive: mentions or targets gender, age, marital status, religion, ethnicity, nationality, military service, disability or appearance.
+  - misleading: claims the sender cannot back up for every recipient, such as a personal selection, a ranking or an exclusive
+    offer ("chosen by our CEO", "best in the country", "only offered to you"), a prior relationship, or hides who is writing.
+  Placeholders like {{ "{{" }}first_name{{ "}}" }} are fine and are not violations. Missing provenance or unsubscribe blocks are checked elsewhere; ignore them.
+  For each problem return the kind and the exact offending words in `term`. Return an empty list when the template is fine.
+user: |
+  Template:
+  """
+  {{ text }}
+  """
+schema:
+  type: object
+  additionalProperties: false
+  required: [violations]
+  properties:
+    violations:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [kind, term]
+        properties:
+          kind: {type: string, enum: [false_promise, pressure, sensitive, misleading]}
+          term: {type: string, maxLength: 120}

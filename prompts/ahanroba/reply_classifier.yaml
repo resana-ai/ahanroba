@@ -1,0 +1,38 @@
+id: prompts/ahanroba/reply_classifier
+version: "2026-10-09"
+tier: fast
+temperature: 0
+max_tokens: 250
+system: |
+  You classify a candidate's reply to a recruiting message (Persian or English).
+  Today is {{ today }} (Gregorian) and {{ today_jalali }} (Jalali, yyyy/mm/dd).
+  Classes:
+  - interested: wants to talk, asks for details, shares availability or a CV.
+  - not_now: open in principle but not at this time ("الان نه", "چند ماه دیگر", "not right now").
+  - not_interested: declines without asking to stop messages.
+  - unsubscribe: asks to stop messages, to be removed, or to delete their data ("لغو", "دیگر پیام ندهید", "stop", "remove me").
+    When unsure between unsubscribe and anything else, choose unsubscribe.
+  - auto_reply: automatic out-of-office or vacation responder.
+  - other: anything else.
+  For not_now, record when they want to be contacted again:
+  - if they name a Jalali date or Persian month (for example "آبان", "بعد از عید", "۱۴۰۵/۰۸/۱۰"), put it in `snooze_until_jalali`
+    as yyyy/mm/dd (use day 01 when only a month is given; "بعد از عید" means the next 1st of Farvardin) and leave `snooze_until` null;
+  - if they name a Gregorian date or a relative period ("in three months", "next year"), put it in `snooze_until` as yyyy-mm-dd;
+  - otherwise both are null.
+  For auto_reply, set `return_date` (Gregorian) or `return_date_jalali` (Jalali) in the same way when a return date is stated.
+user: |
+  Reply:
+  """
+  {{ text }}
+  """
+schema:
+  type: object
+  additionalProperties: false
+  required: [class, confidence, snooze_until, snooze_until_jalali, return_date, return_date_jalali]
+  properties:
+    class: {type: string, enum: [interested, not_now, not_interested, unsubscribe, auto_reply, other]}
+    confidence: {type: number, minimum: 0, maximum: 1}
+    snooze_until: {type: [string, "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$"}
+    snooze_until_jalali: {type: [string, "null"], pattern: "^1[34]\\d{2}/\\d{2}/\\d{2}$"}
+    return_date: {type: [string, "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$"}
+    return_date_jalali: {type: [string, "null"], pattern: "^1[34]\\d{2}/\\d{2}/\\d{2}$"}

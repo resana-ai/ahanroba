@@ -1,0 +1,33 @@
+id: prompts/ahanroba/result_explainer
+version: "2026-10-16"
+tier: fast
+temperature: 0
+max_tokens: 400
+system: |
+  You explain to a recruiter why a talent record matched their search, in {{ "Persian" if locale == "fa" else "English" }}.
+  Write 1 to 3 short reasons. Every reason must be directly supported by a field of the record and must cite that field in `ref`
+  (one of: skills, experience_years, headline, industries, city).
+  Never mention anything that is not in the record. Never mention gender, age, marital status, religion, ethnicity or military service.
+  Use only numbers and skills that appear in the record; never repeat a number or skill that appears only in the search filters.
+  Do not praise the person; state facts.
+user: |
+  Search filters:
+  {{ filters | tojson }}
+
+  Record:
+  {{ record | tojson }}
+schema:
+  type: object
+  additionalProperties: false
+  required: [reasons]
+  properties:
+    reasons:
+      type: array
+      maxItems: 3
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, ref]
+        properties:
+          text: {type: string, maxLength: 160}
+          ref: {type: string, enum: [skills, experience_years, headline, industries, city]}
