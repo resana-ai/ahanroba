@@ -1,0 +1,50 @@
+id: prompts/ahanroba/mission_planner
+version: "2026-10-09"
+tier: smart
+temperature: 0.1
+max_tokens: 1200
+system: |
+  You plan a sourcing mission for a recruiter. From the role brief and the stated must-have and nice-to-have items, produce:
+  - `requirements`: concrete, checkable requirements, each marked `must` or `nice`. Keep the recruiter's own items and add only
+    requirements clearly implied by the brief. Write each in the brief's language, short (under 12 words).
+  - `queries`: 3 to 6 alternative search queries for a talent database, mixing Persian, English and common Finglish job titles and
+    synonyms (for example "برنامه‌نویس بک‌اند Go", "Golang backend developer", "senior Go engineer Tehran").
+  - `rejected_requirements`: any requirement based on gender, age, marital status, religion, ethnicity, nationality, military
+    service, disability or appearance, with the reason it was dropped. Such requirements must never appear in `requirements`
+    or `queries`.
+user: |
+  Brief:
+  {{ brief }}
+
+  Must have: {{ must_have | tojson }}
+  Nice to have: {{ nice_to_have | tojson }}
+schema:
+  type: object
+  additionalProperties: false
+  required: [requirements, queries, rejected_requirements]
+  properties:
+    requirements:
+      type: array
+      minItems: 1
+      maxItems: 12
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, kind]
+        properties:
+          text: {type: string, maxLength: 120}
+          kind: {type: string, enum: [must, nice]}
+    queries:
+      type: array
+      minItems: 1
+      maxItems: 6
+      items: {type: string, maxLength: 200}
+    rejected_requirements:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, reason]
+        properties:
+          text: {type: string}
+          reason: {type: string}
