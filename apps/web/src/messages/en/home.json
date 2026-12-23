@@ -1,0 +1,41 @@
+{
+  "home": {
+    "greeting": "Hi {name}",
+    "subtitle": "Who are we finding at {org} today?",
+    "askPlaceholder": "e.g. senior Go engineer in Tehran with 5 years of experience",
+    "ask": "Search",
+    "quick": {
+      "import": "Import CVs",
+      "mission": "New mission",
+      "campaign": "New campaign"
+    },
+    "kpi": {
+      "records": "Records in the bank",
+      "contactable": "Contactable by email",
+      "interested": "Interested replies awaiting follow-up",
+      "countsUnavailable": "Some figures could not be loaded. Suggestions will be available when all counts are ready.",
+      "retryCounts": "Reload counts",
+      "campaigns": "Running campaigns",
+      "provenance": "Provenance coverage {value}"
+    },
+    "tasks": "My tasks",
+    "noTasks": "No open tasks — nice!",
+    "overdue": "Overdue",
+    "dueToday": "Today",
+    "activity": "In progress",
+    "imports": "Latest imports",
+    "missions": "Missions",
+    "noImports": "No imports yet",
+    "noMissions": "No missions yet",
+    "health": "Data health",
+    "unknownBasis": "{count, plural, =0 {Every record has provenance} one {# record with unknown provenance} other {# records with unknown provenance}}",
+    "nearRetention": "{count, plural, =0 {Nothing near the end of retention} one {# record near the end of retention} other {# records near the end of retention}}",
+    "dsrOpen": "{count, plural, =0 {No open data requests} one {# open data request (72h deadline)} other {# open data requests (72h deadline)}}",
+    "review": "Review",
+    "seeAll": "All",
+    "pipeline": "Pipeline",
+    "pipelineHint": "Where the people in your pools stand",
+    "noPipeline": "Add people to a pool to see where they stand.",
+    "funnel": "Funnel"
+  }
+}
