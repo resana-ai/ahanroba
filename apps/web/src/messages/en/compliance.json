@@ -1,0 +1,79 @@
+{
+  "compliance": {
+    "title": "Compliance center",
+    "description": "Provenance and lawful basis of every record, contactability, retention and people's data requests in one place.",
+    "viewOnly": "Recruiters can view this page; acting on the queues is for organization admins.",
+    "kpi": {
+      "records": "Records in the bank",
+      "coverage": "Provenance coverage",
+      "coverageHint": "Records with recorded provenance",
+      "unknown": "Unknown provenance",
+      "unknownHint": "Not contactable until the basis is clear",
+      "nearRetention": "Near end of retention",
+      "retentionPolicy": "Retention policy: {months, number} months",
+      "unsubscribes": "Unsubscribes",
+      "complaints": "Spam reports",
+      "last30": "Last 30 days",
+      "dsrOpen": "Open data requests",
+      "dsrDeadline": "72-hour response deadline"
+    },
+    "basisTitle": "Lawful basis distribution",
+    "contactTitle": "Contactability by channel",
+    "sourcesTitle": "Record sources",
+    "tabs": {
+      "unknown": "Unknown provenance queue",
+      "retention": "Retention",
+      "dsr": "Data requests"
+    },
+    "columns": {
+      "person": "Person",
+      "source": "Source",
+      "contact": "Contactability",
+      "lastInteraction": "Last interaction",
+      "action": "Action"
+    },
+    "unknownHint": "Record lawful-basis evidence for each record or archive it.",
+    "unknownEmpty": "No records with unknown provenance",
+    "unknownEmptyBody": "Every record in the bank has a clear source and basis.",
+    "addEvidence": "Add evidence",
+    "archiveAll": "{count, plural, one {Archive # record} other {Archive # records on this page}}",
+    "archived": "Records archived",
+    "retentionHint": "These records reach the end of retention within 60 days. A re-permission campaign asks them once; those who don't answer are archived and then deleted.",
+    "retentionEmpty": "No records near the end of retention",
+    "startRePermission": "Create re-permission campaign",
+    "dsrEmpty": "No data requests yet",
+    "dsrEmptyBody": "Requests to see or delete data from the preferences page or Resana privacy portal show up here.",
+    "dsr": {
+      "kind": "Kind",
+      "matched": "Matched records",
+      "status": "Status",
+      "deadline": "Deadline",
+      "received": "Received",
+      "doneAt": "Done {date}",
+      "overdue": "Overdue since {when}",
+      "dueIn": "Due {when}",
+      "kinds": {
+        "delete": "Deletion",
+        "export": "Data export",
+        "access": "Access"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "running": "In progress",
+        "completed": "Completed",
+        "failed": "Failed"
+      }
+    },
+    "evidence": {
+      "title": "Add basis evidence for {name}",
+      "hint": "For example the email in which the person sent their CV, or a job application form. It's recorded in the record's provenance and the audit log.",
+      "basis": "Lawful basis",
+      "evidence": "Evidence",
+      "evidenceHint": "Email id, form or document reference",
+      "collected": "When the data was received",
+      "note": "Note",
+      "notice": "The person was notified",
+      "saved": "Evidence recorded and contactability updated"
+    }
+  }
+}
