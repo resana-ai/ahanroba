@@ -1,0 +1,78 @@
+{
+  "login": {
+    "workflow": {
+      "expandScene": "Explore this workflow",
+      "closeScene": "Close illustration",
+      "apiReference": "API & integrations",
+      "part0": "Profiles",
+      "part1": "Search",
+      "part2": "Contact",
+      "search": "Search this guide",
+      "help": "Troubleshooting",
+      "empty": "No results. Try another word.",
+      "docs": "Product guide",
+      "features": "Features",
+      "back": "Back to Ahanroba",
+      "theme": "Switch theme",
+      "task0": {
+        "label": "Import a talent bank",
+        "body": "Open Imports and add CVs you have permission to process. Record their origin, review possible duplicates and confirm each profile. You can start with your files without a connected applicant tracking system."
+      },
+      "task1": {
+        "label": "Review a shortlist",
+        "body": "Open Search. Describe a role, skills and location, then check each proposed match against its profile. Save reviewed people to a pool. A recommendation is only a starting point for your own review."
+      },
+      "task2": {
+        "label": "Approve outreach",
+        "body": "Use Campaigns to draft a message for a pool. Check contact permission, opt-outs and the sending channel. Review the audience and approve before sending. Follow replies in Inbox."
+      },
+      "task3": {
+        "label": "A profile has no contact permission",
+        "body": "Keep the source, leave the contact on hold and obtain permission before messaging. Saving a LinkedIn or X profile does not establish consent."
+      },
+      "open": "Open Ahanroba",
+      "guide": "How it works",
+      "connections": "Connections",
+      "heading": "A search you can follow",
+      "name0": "Resana browser companion",
+      "text0": "Save a profile you are viewing on LinkedIn or X. Keep its source and review contact permission separately.",
+      "name1": "Ahanroba",
+      "text1": "Search across imported CVs and saved profiles. Review why each person was suggested before adding them to a shortlist.",
+      "name2": "Kadr",
+      "text2": "Send a shortlisted candidate to the appropriate job when your organisation has connected Kadr.",
+      "finish": "Who are you looking for?",
+      "pause": "Pause illustration",
+      "resume": "Resume illustration",
+      "name": "Ahanroba",
+      "family": "Resana Hire",
+      "topic": "Talent sourcing",
+      "line": "Find the right fit",
+      "accent": "in your network.",
+      "description": "Search past applications in plain language. Review your agent’s evidence and check permission before reaching out.",
+      "step0": {
+        "label": "Build a talent bank",
+        "description": "Bring past CVs and saved profiles together with the source of each record."
+      },
+      "step1": {
+        "label": "Find a match",
+        "description": "Describe the role and review the agent’s matches against the evidence in each profile."
+      },
+      "step2": {
+        "label": "Reach out",
+        "description": "Check permission and approve the message before your campaign goes out."
+      }
+    },
+    "title": "Attract talent, keep the relationship",
+    "subtitle": "A searchable talent bank, campaigns that respect consent, and an agent that sources for you.",
+    "cta": "Sign in with Resana",
+    "secure": "Secure sign-in with your Resana account; Ahanroba never stores passwords.",
+    "signedOut": "You have signed out.",
+    "error": "Sign-in failed; please try again.",
+    "features": {
+      "bank": "Your old CV bank, searchable in natural language",
+      "consent": "Provenance and contactability next to every name, always",
+      "agent": "A sourcing agent with evidence and human approval"
+    },
+    "footer": "Ahanroba, part of the Resana family"
+  }
+}
