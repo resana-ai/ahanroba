@@ -1,0 +1,42 @@
+{
+  "inbox": {
+    "title": "Reply inbox",
+    "description": "Every reply, auto-classified; any reply stops that person's sequence and “interested” creates a task for you.",
+    "filter": "Filter by class",
+    "needsReview": "Needs review",
+    "mine": "Assigned to me",
+    "filteredByCampaign": "Showing replies for one campaign",
+    "empty": "No replies here",
+    "emptyAction": "Open campaigns",
+    "emptyBody": "Email and SMS replies to campaigns and one-to-one messages land here.",
+    "noBody": "Reply text unavailable",
+    "pick": "Pick a reply from the list",
+    "backToList": "Back to list",
+    "direct": "One-to-one message",
+    "confidence": "Classification confidence: {value}",
+    "ourStep": "Our message · step {n, number}",
+    "reclassify": "Correct class",
+    "reclassified": "Classification corrected",
+    "snoozeUntil": "“Not now” until",
+    "snoozeHint": "Leave empty to use the organization default",
+    "assignee": "Follow-up owner",
+    "unassigned": "Unassigned",
+    "assigned": "Owner set",
+    "assignedTo": "Owner: {name}",
+    "class": {
+      "interested": "Interested",
+      "not_now": "Not now",
+      "not_interested": "Not interested",
+      "unsubscribe": "Unsubscribe",
+      "auto_reply": "Auto-reply",
+      "other": "Other"
+    },
+    "messageStatus": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "bounced": "Bounced",
+      "failed": "Failed"
+    }
+  }
+}
