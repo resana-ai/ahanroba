@@ -1,0 +1,110 @@
+{
+  "reports": {
+    "title": "Reports",
+    "description": "Campaign performance, how people move through your pools, each data source's share of positive replies, team activity and how current the talent bank is.",
+    "kinds": {
+      "campaigns": "Campaigns",
+      "sources": "Sources",
+      "team": "Team",
+      "pools": "Pools",
+      "freshness": "Freshness"
+    },
+    "from": "From",
+    "to": "To",
+    "empty": "No data in this range",
+    "emptyBody": "Try a wider date range.",
+    "sourcesTitle": "Source contribution",
+    "sourcesHint": "Records created from each source and the positive replies they produced.",
+    "hours": "{value} h",
+    "columns": {
+      "campaign": "Campaign",
+      "member": "Team member",
+      "pool": "Pool"
+    },
+    "metrics": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "replied": "Replied",
+      "positive": "Positive",
+      "unsubscribed": "Unsubscribed",
+      "replyRate": "Reply rate",
+      "records": "Records",
+      "actions": "Actions",
+      "campaigns": "Campaigns",
+      "recordsAdded": "Records added",
+      "overdueTasks": "Overdue tasks",
+      "hoursToInterested": "Time to answer “interested”",
+      "notAFit": "Not a fit",
+      "daysToReply": "Days to reply",
+      "interestRate": "Interest rate",
+      "handoffRate": "Hand-off rate"
+    },
+    "funnelTitle": "Outreach funnel",
+    "funnelHint": "People who reached each step in this period across your pools. Someone counts at every step up to the furthest one they reached.",
+    "addedStep": "Added to a pool",
+    "ofPrevious": "{pct} of previous step",
+    "days": "{value} d",
+    "toInterested": "{value} to interested",
+    "loadError": "Couldn't load the report",
+    "freshness": {
+      "asOf": "As of {when}",
+      "empty": "No records yet",
+      "emptyBody": "Add or import people and this report shows how current the talent bank is.",
+      "ofBank": "{pct} of the bank",
+      "seeThem": "See them",
+      "tiles": {
+        "records": "Records in the bank",
+        "quiet": "Quiet for {days} days",
+        "staleCv": "CVs over two years old",
+        "undated": "{count, plural, one {# more has no CV date} other {{value} more have no CV date}}",
+        "reachable": "Have a contact point",
+        "withContact": "{value} records"
+      },
+      "cvTitle": "CV age",
+      "cvHint": "How long ago each person's CV was written. Share of the whole bank.",
+      "cv": {
+        "fresh": "Under 6 months",
+        "recent": "6 to 12 months",
+        "aging": "1 to 2 years",
+        "stale": "Over 2 years",
+        "none": "No CV date"
+      },
+      "contactTitle": "Last interaction",
+      "contactHint": "A reply, a call, a meeting or a new application. People with nothing for {days} days count as quiet.",
+      "contact": {
+        "d30": "Last 30 days",
+        "d90": "31 to 90 days",
+        "d180": "91 to 180 days",
+        "d365": "181 days to a year",
+        "older": "Over a year",
+        "never": "Never"
+      },
+      "legend": {
+        "inTouch": "In touch",
+        "quiet": "Quiet"
+      },
+      "completeTitle": "Profile completeness",
+      "completeHint": "The share of records that have each field filled in.",
+      "field": {
+        "headline": "Headline",
+        "location": "City",
+        "skills": "Skills",
+        "experience": "Years of experience",
+        "resume": "CV on file",
+        "contact": "Contact point"
+      },
+      "sourcesTitle": "Quiet people by source",
+      "sourcesHint": "By the source each record first came from.",
+      "poolsTitle": "Quiet people by pool",
+      "poolsHint": "Pools with the most quiet members come first: good candidates for a re-engagement campaign.",
+      "columns": {
+        "source": "Source",
+        "records": "Records",
+        "pool": "Pool",
+        "members": "Members",
+        "quiet": "Quiet",
+        "quietShare": "Share quiet"
+      }
+    }
+  }
+}

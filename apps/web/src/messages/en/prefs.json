@@ -1,0 +1,77 @@
+{
+  "prefs": {
+    "brand": "Ahanroba",
+    "poweredBy": "Part of Resana",
+    "footer": "You always decide who may contact you and how. Every change here takes effect immediately.",
+    "metaTitle": "Contact preferences",
+    "title": "{org} holds your information — you're in control",
+    "aboutCampaign": "About the message “{name}”",
+    "invalidTitle": "This link is no longer valid",
+    "invalidBody": "Preference links are limited and temporary for your safety. Request a new one and we'll send it to your email or mobile.",
+    "newLink": "Request a new link",
+    "consent": {
+      "title": "Would you like {org} to keep your information?",
+      "body": "It's been a while since you were in touch. Confirm if you'd like to hear about relevant opportunities; otherwise your information will be archived and then deleted.",
+      "yes": "Yes, keep it",
+      "no": "No, don't contact me",
+      "given": "Thank you — your permission is recorded and you can withdraw it from this page at any time."
+    },
+    "channels": {
+      "title": "Contact channels",
+      "email": "Email",
+      "sms": "SMS",
+      "toggle": "Receive messages by {channel}",
+      "all": "Stop all messages from this organization",
+      "state": {
+        "subscribed": "On",
+        "unsubscribed": "Unsubscribed",
+        "snoozed": "Paused",
+        "unavailable": "Unavailable"
+      }
+    },
+    "snooze": {
+      "title": "Not now",
+      "hint": "Not looking right now? You won't hear from them for a while, and they'll ask again later.",
+      "until": "You won't receive messages from this organization until {date}.",
+      "months": "{count, plural, one {# month} other {# months}}"
+    },
+    "update": {
+      "title": "Update my details",
+      "hint": "If your job title or city changed, tell them here so you don't get irrelevant opportunities.",
+      "headline": "Current job title",
+      "city": "City",
+      "submit": "Save changes"
+    },
+    "data": {
+      "title": "My data",
+      "hint": "Ask for a copy of the information this organization holds about you, or ask for it to be deleted completely. For your security we'll send you a verification code.",
+      "export": "Get a copy of my data",
+      "delete": "Delete all my data",
+      "codeSent": "A verification code was sent to {to}.",
+      "code": "Verification code",
+      "confirmExport": "Confirm and send request",
+      "confirmDelete": "Confirm deletion",
+      "back": "Back",
+      "exportRecorded": "Your request is recorded; you'll receive the result by {date}.",
+      "deleteRecorded": "Your deletion request is recorded; your data will be deleted and you'll be notified by {date}."
+    },
+    "done": {
+      "unsubscribe": "This channel is unsubscribed",
+      "unsubscribe_all": "You won't receive any more messages from this organization",
+      "resubscribe": "This channel is back on",
+      "snooze": "You won't receive messages until the date you chose",
+      "consent": "Your permission is recorded",
+      "update_info": "Your details were updated"
+    },
+    "link": {
+      "title": "New preferences link",
+      "body": "Enter the email or mobile number organizations used to contact you; if we hold any of your information, we'll send you a fresh link.",
+      "by": "How to receive the link",
+      "email": "Email",
+      "phone": "Mobile",
+      "submit": "Send link",
+      "doneTitle": "Request received",
+      "doneBody": "If we hold any of your information, you'll receive a preferences link within a few minutes."
+    }
+  }
+}
