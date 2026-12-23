@@ -1,0 +1,298 @@
+{
+  "settings": {
+    "title": "Settings",
+    "description": "Team, senders, sending rules, data retention, templates and your personal preferences.",
+    "readOnly": "Only organization admins can view and change this section.",
+    "sections": {
+      "team": "Team",
+      "senders": "Senders",
+      "limits": "Sending & limits",
+      "retention": "Data retention",
+      "off-limits": "Off-limits companies",
+      "templates": "Message templates",
+      "notifications": "My preferences",
+      "billing": "Plan & usage",
+      "webhooks": "Webhooks",
+      "companion": "Browser companion"
+    },
+    "team": {
+      "title": "Team members",
+      "hint": "Members and roles are managed in your Resana account; changes arrive here within a minute.",
+      "manage": "Manage in Resana",
+      "you": "you"
+    },
+    "senders": {
+      "title": "Senders",
+      "hint": "Each sender's health over the last 7 days; an unsubscribe rate above 2% or spam reports above 0.1% pause its campaigns automatically.",
+      "empty": "No senders yet",
+      "emptyBody": "Connect your own mailbox or enable Resana's sending domain.",
+      "type": {
+        "mailbox": "Personal mailbox",
+        "resana_domain": "Resana domain",
+        "sms": "SMS"
+      },
+      "health": {
+        "healthy": "Healthy",
+        "warning": "Warning",
+        "suspended": "Suspended"
+      },
+      "sent7d": "Sent (7 days)",
+      "unsubRate": "Unsubscribe rate",
+      "complaintRate": "Spam reports",
+      "bounceRate": "Bounces",
+      "warmup": "Mailbox warm-up — stage {stage, number}",
+      "warmupLabel": "Warm-up stages (emails per day)",
+      "dailyCap": "Daily cap",
+      "saveCap": "Save cap",
+      "saved": "Sender updated",
+      "suspendedHint": "After reviewing the rates, an admin can re-enable it.",
+      "addTitle": "Add a sender",
+      "addHint": "Campaign emails go out from your own mailbox over SMTP; you connect the mailbox in your Resana account.",
+      "mailbox": "Connected mailbox",
+      "pickMailbox": "Choose a mailbox",
+      "addMailbox": "Add as sender",
+      "noMailboxes": "You have no unused connected mailboxes.",
+      "connectInResana": "Connect a mailbox in Resana",
+      "addDomain": "Enable Resana sending domain",
+      "addSms": "Enable organization SMS",
+      "created": "Sender added"
+    },
+    "limits": {
+      "languageTitle": "Organization language",
+      "languageHint": "Used for text the whole team shares, such as system task titles and timeline entries, and as the default language of new message templates and campaigns.",
+      "language": "Language",
+      "sendingTitle": "Sending rules",
+      "sendingHint": "These rules apply to every campaign in the organization and can only make the system limits stricter.",
+      "sendHours": "Sending hours",
+      "sendHoursHint": "Tehran time",
+      "from": "From",
+      "to": "To",
+      "skipFridays": "No sending on Fridays",
+      "skipHolidays": "No sending on public holidays",
+      "skipHolidaysHint": "Official holiday calendar from Resana",
+      "minGap": "Minimum gap between steps (days)",
+      "minGapHint": "At least 3 days",
+      "frequency": "Per-person frequency cap (days)",
+      "frequencyHint": "At most one new campaign per person in this window; at least 30 days",
+      "notNow": "Default “not now” period",
+      "notNowHint": "People can choose 6 or 12 months themselves",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "openTracking": "Email open tracking",
+      "openTrackingHint": "Off by default; admin decision only",
+      "signature": "Organization signature",
+      "signatureHint": "Used when a user has no personal signature",
+      "approvalTitle": "Approval & autonomy",
+      "approvalHint": "First contact always needs a human approval.",
+      "largeCampaign": "Large campaign threshold",
+      "largeCampaignHint": "Larger campaigns need an admin's approval; at most 500",
+      "nurtureAutonomy": "Nurture campaigns",
+      "nurtureAutonomyHint": "Only for people who replied “interested”",
+      "autonomy": {
+        "human_approval": "Human approval",
+        "autonomous_within_limits": "Automatic within a daily cap"
+      },
+      "nurtureCap": "Automatic nurture daily cap",
+      "capsTitle": "Caps",
+      "smsCap": "Organization daily SMS cap",
+      "exportCap": "Exported records per day",
+      "exportCapHint": "At most 5,000",
+      "kadr": "Kadr integration",
+      "kadrHint": "Send candidates to Kadr with their consent",
+      "kadrClosed": "When Kadr closes a person without a hire",
+      "kadrClosedHint": "Where they go in your pools. People you moved yourself stay where they are.",
+      "kadrClosedStage": {
+        "keep": "Keep in Handed off",
+        "new": "Back to New",
+        "not_now": "Not now"
+      }
+    },
+    "retention": {
+      "title": "Data retention",
+      "hint": "Records are archived and then deleted after this long since the last interaction; people are asked for re-permission once before that.",
+      "months": "Retention (months)",
+      "monthsHint": "Between 3 and 24 months; can only be reduced",
+      "lead": "Re-permission offer (days before the end)",
+      "leadHint": "Between 7 and 180 days"
+    },
+    "offLimits": {
+      "title": "Off-limits companies",
+      "hint": "People working at these companies are flagged in search and excluded from missions and campaigns — for example an agency's clients.",
+      "company": "Company",
+      "reason": "Reason",
+      "until": "Until",
+      "noExpiry": "No expiry",
+      "empty": "The off-limits list is empty",
+      "added": "Company added",
+      "remove": "Remove {company}"
+    },
+    "templates": {
+      "title": "Message templates",
+      "hint": "Reusable templates for campaigns; each one is checked before use.",
+      "new": "New template",
+      "edit": "Edit template",
+      "editNamed": "Edit {name}",
+      "dialogHint": "Campaign templates must include the data-source block and the unsubscribe link.",
+      "name": "Name",
+      "kind": "Kind",
+      "networkRequest": "Network contact request",
+      "channel": "Channel",
+      "language": "Language",
+      "subject": "Subject",
+      "body": "Body",
+      "bodyHint": "Use variables such as '{{first_name}}', '{{provenance}}' and '{{unsubscribe_url}}'",
+      "saveAndCheck": "Save and check",
+      "empty": "No templates yet",
+      "emptyBody": "Templates make writing your next campaigns faster.",
+      "lint": {
+        "passed": "Checked",
+        "failed": "Needs fixes",
+        "pending": "Not checked"
+      }
+    },
+    "personal": {
+      "title": "My preferences",
+      "hint": "These settings only apply to you.",
+      "language": "Language",
+      "calendar": "Calendar",
+      "jalali": "Jalali",
+      "gregorian": "Gregorian",
+      "alerts": "Saved-search alert timing",
+      "alertsHint": "Daily at 9:00 or weekly on Saturday",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "signature": "My message signature",
+      "signatureHint": "Name, title and organization",
+      "notifications": "Notifications",
+      "notificationsHint": "Tick what is listed inside Ahanroba. Email, Telegram, Bale and SMS are chosen once for all Resana products.",
+      "event": "Event",
+      "channel": {
+        "in_app": "In app"
+      },
+      "events": {
+        "reply_interested": "“Interested” reply",
+        "import_finished": "Import finished",
+        "shortlist_ready": "Mission shortlist ready",
+        "campaign_pending_approval": "Campaign awaiting approval",
+        "saved_search_alert": "Saved-search alert",
+        "task_due": "Task due"
+      },
+      "notificationsOpen": "Choose what reaches you"
+    },
+    "plan": {
+      "title": "Plan & usage",
+      "hint": "Compare usage with your available limits. The organization owner manages billing in Resana.",
+      "selectOrg": "Choose an organization to see its usage.",
+      "builtin": "Ahanroba default",
+      "noPlan": "No active subscription. Any local allowances are marked below.",
+      "unavailable": "Resana could not confirm this plan. Activities that require a quota are paused. Try again to see the current limits.",
+      "pricing": "Plans and seat prices",
+      "reserved": "{count} reserved for pending work",
+      "terms": "Monthly price per seat in Iranian rials. Annual plans save 20%. Usage limits are shared by the workspace. Only the organization owner can change the plan.",
+      "price": {
+        "recruiter": "49,000,000 IRR per seat · 1 seat minimum",
+        "agency": "79,000,000 IRR per seat · 3 seats minimum",
+        "enterprise": "Contract pricing · 10 seats minimum"
+      },
+      "failed": "Usage could not be updated. Check your connection and try again.",
+      "disabled": "No allowance for this activity.",
+      "manage": "Billing in Resana",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "metered": "metered",
+      "nearLimit": "Close to the limit",
+      "exhausted": "Quota used up",
+      "plans": {
+        "ahanroba-recruiter": "Recruiter",
+        "ahanroba-agency": "Agency & team",
+        "ahanroba-enterprise": "Enterprise"
+      },
+      "keys": {
+        "records": "Records in the bank",
+        "network_views": "Network profile views (workspace)",
+        "network_requests": "Network contact requests (workspace)",
+        "campaign_emails": "Campaign emails",
+        "active_campaigns": "Concurrent campaigns",
+        "missions": "Agent missions",
+        "saved_search_alerts": "Search alerts (workspace)",
+        "sms_segments": "SMS"
+      }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "hint": "Send events to your own systems, such as an ATS or a data warehouse. Each request is signed so the receiver can check it came from Ahanroba.",
+      "url": "Endpoint URL",
+      "description": "Description",
+      "eventsLabel": "Events to send",
+      "events": {
+        "ahanroba_pool_stage_changed": "Someone moved to another pool stage",
+        "ahanroba_campaign_replied": "Someone replied to a campaign",
+        "ahanroba_shortlist_ready": "A mission's shortlist is ready",
+        "ahanroba_talent_imported": "An import was committed",
+        "ahanroba_webhook_test": "Test event"
+      },
+      "verifyHint": "Requests carry webhook-id, webhook-timestamp and webhook-signature headers as in the Standard Webhooks specification. Payloads are CloudEvents with ids only, never contact details. Failed deliveries are retried with back-off for about a day.",
+      "empty": "No webhooks yet",
+      "created": "Webhook added",
+      "deleted": "Webhook deleted",
+      "delete": "Delete webhook",
+      "deleteConfirm": "Delete this webhook? Its delivery log is deleted too.",
+      "secretTitle": "Signing secret",
+      "secretHint": "Copy it now and store it with the receiver; it isn't shown again.",
+      "copySecret": "Copy",
+      "secretSaved": "I've stored it",
+      "secretEnds": "secret ends in {hint}",
+      "previousSecret": "the previous secret also signs until {when}",
+      "rotate": "Rotate secret",
+      "sendTest": "Send test event",
+      "testQueued": "Test event queued",
+      "showDeliveries": "Show deliveries",
+      "hideDeliveries": "Hide deliveries",
+      "noDeliveries": "Nothing has been sent yet",
+      "event": "Event",
+      "status": "Status",
+      "attempts": "Attempts",
+      "response": "Response",
+      "when": "When",
+      "resend": "Send again",
+      "resent": "Queued to send again",
+      "active": "Active",
+      "failingSince": "Failing since {when}",
+      "on": "On",
+      "offLabel": "Off",
+      "enabled": "Send events to {url}",
+      "off": {
+        "manual": "Turned off",
+        "failing": "Turned off after three days of failures",
+        "gone": "Turned off: the receiver answered 410 Gone"
+      },
+      "deliveryStatus": {
+        "pending": "Queued",
+        "delivered": "Delivered",
+        "failed": "Failed"
+      }
+    },
+    "companion": {
+      "title": "Browser companion",
+      "body": "A browser extension that adds people to Ahanroba from the profile pages you are looking at, in the session you are already signed in to.",
+      "pair": "Pair a browser in Resana",
+      "standalone": "The browser companion works when your company is connected to the Resana Hire Stack; ask your administrator to link it.",
+      "does": {
+        "capture": {
+          "title": "Adds people from profiles",
+          "body": "Save an open LinkedIn, X or GitHub profile to a pool. Review permission to contact the person before starting outreach."
+        },
+        "dedupe": {
+          "title": "Never twice",
+          "body": "A known profile page, profile link, e-mail or phone updates the person you already have instead of adding a copy."
+        },
+        "github": {
+          "title": "Skills from GitHub",
+          "body": "A GitHub account's languages and activity become skills on the record, through the company's GitHub connection."
+        }
+      },
+      "privacy": "Resana never stores a site password. The companion acts only on the sites it knows, and asks before it pairs.",
+      "servicesTitle": "Connected services",
+      "servicesBody": "LinkedIn, GitHub, Google, Telegram, Bale, Instagram and more are connected once for the whole company in Resana, and every product uses them.",
+      "servicesManage": "Manage connected services"
+    }
+  }
+}
