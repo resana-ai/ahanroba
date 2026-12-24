@@ -1,0 +1,27 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('requests.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('requests.title') }}</h1>
+<p class="sub">{{ t('requests.subtitle') }}</p>
+<section class="card">
+  {% if not items %}<p class="empty">{{ t('requests.empty') }}</p>{% endif %}
+  {% for item in items %}
+  <article class="request" id="{{ item.id }}">
+    <div class="actions">
+      <strong>{{ item.org_name }}</strong>
+      <span class="chip {% if item.status == 'accepted' %}ok{% elif item.status == 'pending' %}violet{% else %}warn{% endif %}">{{ t('requests.status.' ~ item.status) }}</span>
+    </div>
+    <blockquote>{{ item.body }}</blockquote>
+    <span class="muted small">{{ item.created }}</span>
+    {% if item.status == 'pending' %}
+    <div class="inline">
+      <form method="post" action="/me/requests/{{ item.id }}/accept"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ t('requests.accept') }}</button></form>
+      <form method="post" action="/me/requests/{{ item.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ t('requests.decline') }}</button></form>
+    </div>
+    {% elif item.status == 'accepted' %}
+    <form method="post" action="/me/requests/{{ item.id }}/revoke"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger small" type="submit">{{ t('requests.revoke') }}</button></form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('signup.title') }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card flow">
+  <h1>{{ t('signup.title') }}</h1>
+  <p class="sub">{{ t('signup.subtitle') }}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  {% if not allow_signup and not invitation %}
+    <div class="alert info">{{ t('signup.disabled') }}</div>
+  {% else %}
+  <form class="stack" method="post" action="/signup" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="continue" value="{{ continue_url }}">
+    {% if not invitation %}
+    <fieldset class="stack plain">
+      <legend class="field legend">{{ t('signup.kind') }}</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="kind" value="hiring" {% if form.kind != 'candidate' %}checked{% endif %}><strong>{{ t('signup.kind.hiring') }}</strong><span>{{ t('signup.kind.hiringHint') }}</span></label>
+        <label class="choice"><input type="radio" name="kind" value="candidate" {% if form.kind == 'candidate' %}checked{% endif %}><strong>{{ t('signup.kind.candidate') }}</strong><span>{{ t('signup.kind.candidateHint') }}</span></label>
+      </div>
+    </fieldset>
+    {% else %}<input type="hidden" name="kind" value="invited">{% endif %}
+    <div class="row">
+      <label class="field">{{ t('field.name') }}<input type="text" name="name" value="{{ form.name or '' }}" autocomplete="name" required></label>
+      <label class="field">{{ t('field.nameEn') }} <small>{{ t('optional') }}</small><input type="text" name="name_en" value="{{ form.name_en or '' }}" dir="ltr"></label>
+    </div>
+    <label class="field">{{ t('field.email') }}
+      <input type="email" name="email" value="{{ form.email or (invitation.email if invitation else '') }}" autocomplete="email" dir="ltr" required {% if invitation %}readonly{% endif %}>
+    </label>
+    <label class="field">{{ t('field.password') }} <small>{{ t('field.passwordHint') }}</small>
+      <input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="10" required>
+    </label>
+    {% if not invitation %}
+    <div class="row" data-for="hiring">
+      <label class="field">{{ t('field.orgName') }}<input type="text" name="org_name" value="{{ form.org_name or '' }}" autocomplete="organization"></label>
+      <label class="field">{{ t('field.orgNameEn') }} <small>{{ t('optional') }}</small><input type="text" name="org_name_en" value="{{ form.org_name_en or '' }}" dir="ltr"></label>
+    </div>
+    {% endif %}
+    <label class="check"><input type="checkbox" name="terms" value="1" required> <span>{{ t('signup.terms') }}</span></label>
+    <button type="submit">{{ t('signup.submit') }}</button>
+  </form>
+  {% endif %}
+  <div class="links"><span>{{ t('signup.haveAccount') }} <a href="/signin?continue={{ continue_url | urlencode }}">{{ t('signin.submit') }}</a></span></div>
+</section>
+{% endblock %}

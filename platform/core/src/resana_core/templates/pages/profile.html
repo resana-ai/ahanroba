@@ -1,0 +1,36 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('profile.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('profile.title') }}</h1>
+<p class="sub">{{ t('profile.subtitle') }}</p>
+<section class="card flow">
+  <form class="stack" method="post" action="/me/profile">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="discoverable" value="1" {% if profile and profile.discoverable %}checked{% endif %}><span><strong>{{ t('profile.discoverable') }}</strong><br><span class="hint">{{ t('profile.discoverableHint') }}</span></span></label>
+    <label class="field">{{ t('profile.headline') }}<input type="text" name="headline" value="{{ profile.headline if profile and profile.headline else '' }}" maxlength="200" required></label>
+    <div class="row">
+      <label class="field">{{ t('profile.city') }}<input type="text" name="city" value="{{ profile.city if profile and profile.city else '' }}" maxlength="120"></label>
+      <label class="field">{{ t('profile.years') }}<input type="number" name="experience_years" min="0" max="60" value="{{ profile.experience_years if profile and profile.experience_years is not none else '' }}" dir="ltr"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="remote_ok" value="1" {% if profile and profile.remote_ok %}checked{% endif %}><span>{{ t('profile.remote') }}</span></label>
+    <label class="field">{{ t('profile.skills') }} <small>{{ t('profile.skillsHint') }}</small><input type="text" name="skills" value="{{ (profile.skills | join('، ' if locale == 'fa' else ', ')) if profile else '' }}"></label>
+    <label class="field">{{ t('profile.industries') }} <small>{{ t('profile.skillsHint') }}</small><input type="text" name="industries" value="{{ (profile.industries | join('، ' if locale == 'fa' else ', ')) if profile else '' }}"></label>
+    <label class="field">{{ t('profile.summary') }}<textarea name="summary" maxlength="1200">{{ profile.summary if profile and profile.summary else '' }}</textarea></label>
+    <fieldset class="plain">
+      <legend class="legend">{{ t('profile.visible') }}</legend>
+      <div class="choices">
+        {% for f in visible_options %}
+        <label class="choice"><input type="checkbox" name="visible_fields" value="{{ f }}" {% if not profile or f in profile.visible_fields %}checked{% endif %}><strong>{{ t('profile.' ~ field_labels[f]) }}</strong></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="actions"><button type="submit">{{ t('save') }}</button></div>
+  </form>
+  {% if profile %}
+  <form method="post" action="/me/profile/delete" class="mt-20">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="danger" type="submit">{{ t('profile.delete') }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

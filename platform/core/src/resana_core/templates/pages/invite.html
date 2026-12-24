@@ -1,0 +1,24 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('invite.title', org=org_name) }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card flow">
+  <h1>{{ t('invite.title', org=org_name) }}</h1>
+  <p class="sub">{{ t('invite.body', inviter=inviter_name, org=org_name, role=t('role.' ~ invitation.role)) }}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  {% if user and user.email == invitation.email %}
+    <form method="post" action="/invite/{{ token }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">{{ t('invite.accept') }}</button>
+    </form>
+  {% elif user %}
+    <div class="alert info">{{ t('invite.wrongUser', email=invitation.email) }}</div>
+  {% else %}
+    <p class="muted">{{ t('invite.signinAs', email=invitation.email) }}</p>
+    <div class="inline">
+      <a class="btn" href="/signin?continue={{ ('/invite/' ~ token) | urlencode }}">{{ t('signin.submit') }}</a>
+      <a class="btn ghost" href="/signup?invite={{ token }}&continue={{ ('/invite/' ~ token) | urlencode }}">{{ t('signin.createAccount') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

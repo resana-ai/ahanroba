@@ -1,0 +1,98 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('account.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('account.title') }}</h1>
+<p class="sub">{{ user.email }}</p>
+{% if not user.email_verified_at %}
+<div class="alert info actions">
+  <span>{{ t('verify.pending') }}</span>
+  <form method="post" action="/verify-email/resend"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small ghost" type="submit">{{ t('verify.resend') }}</button></form>
+</div>
+{% endif %}
+<div class="grid2">
+  <section class="card">
+    <h2>{{ t('account.orgs') }}</h2>
+    {% if orgs %}
+    <div class="table-wrap"><table>
+      <tbody>
+      {% for item in orgs %}
+        <tr>
+          <td><strong>{{ item.org.name_en if locale == 'en' and item.org.name_en else item.org.name }}</strong><br><span class="chip">{{ t('role.' ~ item.role) }}</span></td>
+          <td class="end">
+            <span class="inline">
+              {% if product_url %}<a class="btn small" href="{{ product_url }}">{{ t('account.open') }}</a>{% endif %}
+              {% if item.role in ('owner', 'admin') %}<a class="btn small ghost" href="/orgs/{{ item.org.id }}">{{ t('account.manage') }}</a>{% endif %}
+            </span>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="empty">{{ t('account.noOrgs') }}</p>{% endif %}
+    <details class="mt-16">
+      <summary>{{ t('account.newOrg') }}</summary>
+      <form class="stack mt-12" method="post" action="/orgs">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="field">{{ t('field.orgName') }}<input type="text" name="name" required></label>
+        <label class="field">{{ t('field.orgNameEn') }} <small>{{ t('optional') }}</small><input type="text" name="name_en" dir="ltr"></label>
+        <button type="submit">{{ t('save') }}</button>
+      </form>
+    </details>
+  </section>
+  <section class="card">
+    <h2>{{ t('account.profile') }}</h2>
+    <form class="stack" method="post" action="/account">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">{{ t('field.name') }}<input type="text" name="name" value="{{ user.name }}" required></label>
+      <label class="field">{{ t('field.nameEn') }}<input type="text" name="name_en" value="{{ user.name_en or '' }}" dir="ltr"></label>
+      <label class="field">{{ t('field.title') }}<input type="text" name="title" value="{{ user.title or '' }}"></label>
+      <label class="field">{{ t('field.phone') }} <small>{{ t('optional') }}</small><input type="tel" name="phone" value="{{ user.phone or '' }}" dir="ltr" autocomplete="tel"></label>
+      <label class="field">{{ t('field.locale') }}
+        <select name="locale"><option value="en" lang="en" {% if user.locale != 'fa' %}selected{% endif %}>English</option><option value="fa" lang="fa" {% if user.locale == 'fa' %}selected{% endif %}>فارسی</option></select>
+      </label>
+      <button type="submit">{{ t('save') }}</button>
+    </form>
+  </section>
+  {% if mailbox_orgs %}
+  <section class="card wide">
+    <h2>{{ t('org.connections') }}</h2>
+    <p class="muted">{{ t('org.connectionsHint') }}</p>
+    {% if mailboxes %}
+    <div class="table-wrap"><table><tbody>
+      {% for item in mailboxes %}
+      <tr>
+        <td><strong dir="ltr">{{ item.connection.address }}</strong>{% if item.connection.display_name %}<br><span class="muted">{{ item.connection.display_name }}</span>{% endif %}</td>
+        <td>{% if item.org %}{{ item.org.name_en if locale == 'en' and item.org.name_en else item.org.name }}{% endif %}</td>
+        <td>{% if item.connection.status == 'connected' %}<span class="chip ok">{{ t('status.connected') }}</span>{% else %}<span class="chip warn" title="{{ item.connection.error or '' }}">{{ t('status.error') }}</span>{% endif %}</td>
+        <td class="end"><form method="post" action="/orgs/{{ item.connection.org_id }}/connections/{{ item.connection.id }}/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="account"><button class="danger small" type="submit">{{ t('remove') }}</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+    {% with form_action="/account/connections", back="account", open_form=not mailboxes, org_choices=mailbox_orgs %}{% include "pages/_mailbox_form.html" %}{% endwith %}
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>{{ t('account.security') }}</h2>
+    <form class="stack" method="post" action="/account/password">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">{{ t('account.currentPassword') }}<input type="password" name="current" autocomplete="current-password" dir="ltr" required></label>
+      <label class="field">{{ t('field.passwordNew') }} <small>{{ t('field.passwordHint') }}</small><input type="password" name="password" autocomplete="new-password" dir="ltr" minlength="10" required></label>
+      <button type="submit">{{ t('account.changePassword') }}</button>
+    </form>
+    <form method="post" action="/account/sessions/revoke" class="mt-16">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="ghost" type="submit">{{ t('account.signOutAll') }}</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>{{ t('account.delete') }}</h2>
+    <p class="muted">{{ t('account.deleteHint') }}</p>
+    <form class="stack" method="post" action="/account/delete">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">{{ t('account.deleteConfirm') }}<input type="password" name="password" autocomplete="current-password" dir="ltr" required></label>
+      <button class="danger" type="submit">{{ t('account.delete') }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

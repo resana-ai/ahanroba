@@ -1,0 +1,35 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('privacy.title') }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card flow">
+  <h1>{{ t('privacy.title') }}</h1>
+  <p class="sub">{{ t('privacy.subtitle') }}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  {% if step == 'contact' %}
+  <form class="stack" method="post" action="/privacy">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field">{{ t('privacy.contact') }}<input type="text" name="contact" dir="ltr" required autofocus autocomplete="email"></label>
+    <button type="submit">{{ t('privacy.sendCode') }}</button>
+  </form>
+  {% elif step == 'verify' %}
+  <div class="alert info">{{ t('privacy.codeSent', destination=destination) }}</div>
+  <form class="stack" method="post" action="/privacy/verify">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="otp_id" value="{{ otp_id }}">
+    <label class="field">{{ t('field.code') }}<input class="code" type="text" name="code" inputmode="numeric" pattern="[0-9۰-۹]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
+    <fieldset class="plain">
+      <legend class="legend">{{ t('privacy.kind') }}</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="kind" value="export" checked><strong>{{ t('privacy.export') }}</strong></label>
+        <label class="choice"><input type="radio" name="kind" value="delete"><strong>{{ t('privacy.delete') }}</strong></label>
+      </div>
+    </fieldset>
+    <button type="submit">{{ t('privacy.submit') }}</button>
+  </form>
+  {% elif step == 'done' %}
+  <div class="alert ok">{{ t('privacy.submitted', destination=destination) }}</div>
+  <p><strong>{{ t('privacy.status') }}:</strong> {{ t('dsr.status.' ~ dsr.status) }} · {{ t('privacy.due') }}: {{ due }}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ 'rtl' if locale == 'fa' else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>{% block title %}{{ t('brand') }}{% endblock %} · {{ t('brand') }}</title>
+<link rel="icon" href="/static/resana-icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/{{ 'Vazirmatn-NL[wght].woff2' if locale == 'fa' else 'Sora[wght].woff2' }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/core.css">
+</head>
+<body>
+<a class="skip" href="#content">{{ t('continue') }}</a>
+<header class="top">
+  <a class="brand" href="/account"><img src="/static/resana-mark.svg" alt="" width="30" height="30">{{ t('brand') }}</a>
+  <nav aria-label="{{ t('brand') }}">
+    {% if user %}
+      <a href="/account" {% if active == 'account' %}aria-current="page"{% endif %}>{{ t('nav.account') }}</a>
+      <a href="/me/profile" {% if active == 'profile' %}aria-current="page"{% endif %}>{{ t('nav.profile') }}</a>
+      <a href="/me/requests" {% if active == 'requests' %}aria-current="page"{% endif %}>{{ t('nav.requests') }}</a>
+    {% endif %}
+    <a href="/privacy" {% if active == 'privacy' %}aria-current="page"{% endif %}>{{ t('nav.privacy') }}</a>
+    <a href="{{ lang_url }}" hreflang="{{ 'en' if locale == 'fa' else 'fa' }}" lang="{{ 'en' if locale == 'fa' else 'fa' }}">{{ t('lang.switch') }}</a>
+    {% if user %}
+      <form method="post" action="/signout" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="ghost small" type="submit">{{ t('nav.signout') }}</button>
+      </form>
+    {% endif %}
+  </nav>
+</header>
+<main id="content" class="{% block main_class %}{% endblock %}">
+{% for kind, message in flashes %}<div class="alert {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer>{{ t('tagline') }}</footer>
+</body>
+</html>

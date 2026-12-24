@@ -1,0 +1,25 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('signin.title') }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card flow">
+  <h1>{{ t('signin.title') }}</h1>
+  <p class="sub">{% if client_name %}{{ t('signin.continueTo', client=client_name) }}{% else %}{{ t('signin.subtitle') }}{% endif %}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  <form class="stack" method="post" action="/signin" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="continue" value="{{ continue_url }}">
+    <label class="field">{{ t('field.email') }}
+      <input type="email" name="email" value="{{ email or '' }}" autocomplete="username" dir="ltr" required autofocus>
+    </label>
+    <label class="field">{{ t('field.password') }}
+      <input type="password" name="password" autocomplete="current-password" dir="ltr" required>
+    </label>
+    <button type="submit">{{ t('signin.submit') }}</button>
+  </form>
+  <div class="links">
+    {% if allow_signup %}<span>{{ t('signin.noAccount') }} <a href="/signup?continue={{ continue_url | urlencode }}">{{ t('signin.createAccount') }}</a></span>{% endif %}
+    <a href="/forgot-password">{{ t('signin.forgot') }}</a>
+  </div>
+</section>
+{% endblock %}

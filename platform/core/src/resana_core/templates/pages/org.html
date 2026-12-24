@@ -1,0 +1,87 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ t('org.title', org=org_name) }}{% endblock %}
+{% block content %}
+<h1>{{ t('org.title', org=org_name) }}</h1>
+<p class="sub"><a href="/account">{{ t('back') }}</a></p>
+<div class="grid2">
+  <section class="card wide">
+    <h2>{{ t('org.members') }}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{ t('field.name') }}</th><th>{{ t('field.email') }}</th><th>{{ t('field.role') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+        <tr>
+          <td><strong>{{ m.name_en if locale == 'en' and m.name_en else m.name }}</strong>{% if m.title %}<br><span class="muted">{{ m.title }}</span>{% endif %}</td>
+          <td dir="ltr" class="start">{{ m.email }}</td>
+          <td>
+            {% if can_manage and m.id != user.id %}
+            <form method="post" action="/orgs/{{ org.id }}/members/{{ m.id }}" class="inline">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <select name="role" aria-label="{{ t('field.role') }}">
+                {% for r in roles %}<option value="{{ r }}" {% if r == m.role %}selected{% endif %} {% if r == 'owner' and my_role != 'owner' %}disabled{% endif %}>{{ t('role.' ~ r) }}</option>{% endfor %}
+              </select>
+              <button class="small ghost" type="submit">{{ t('save') }}</button>
+            </form>
+            {% else %}<span class="chip">{{ t('role.' ~ m.role) }}</span>{% endif %}
+          </td>
+          <td class="end">
+            {% if can_manage and m.id != user.id %}
+            <form method="post" action="/orgs/{{ org.id }}/members/{{ m.id }}/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger small" type="submit">{{ t('remove') }}</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>{{ t('org.invite') }}</h2>
+    <form class="stack" method="post" action="/orgs/{{ org.id }}/invitations">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">{{ t('field.email') }}<input type="email" name="email" dir="ltr" required></label>
+      <label class="field">{{ t('field.role') }}
+        <select name="role">{% for r in roles if r != 'owner' %}<option value="{{ r }}" {% if r == 'recruiter' %}selected{% endif %}>{{ t('role.' ~ r) }}</option>{% endfor %}</select>
+      </label>
+      <button type="submit">{{ t('org.inviteSubmit') }}</button>
+    </form>
+    {% if invitations %}
+    <h2 class="mt-22">{{ t('org.pending') }}</h2>
+    <div class="table-wrap"><table><tbody>
+      {% for inv in invitations %}
+      <tr>
+        <td dir="ltr" class="start">{{ inv.email }}</td>
+        <td><span class="chip">{{ t('role.' ~ inv.role) }}</span></td>
+        <td class="end"><form method="post" action="/orgs/{{ org.id }}/invitations/{{ inv.id }}/revoke"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger small" type="submit">{{ t('revoke') }}</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>{{ t('org.plan') }}</h2>
+    <p><strong>{{ plan.name if locale == 'fa' else plan.name_en }}</strong> · {{ t('org.seats') }}: {{ seats }}</p>
+    <div class="stats">
+      {% for item in usage %}
+      <div class="stat"><b>{{ item.used }} / {{ item.limit }}</b><span>{{ item.label }}</span><progress class="meter" value="{{ item.pct }}" max="100" aria-label="{{ item.label }}"></progress></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card wide">
+    <h2>{{ t('org.connections') }}</h2>
+    <p class="muted">{{ t('org.connectionsHint') }}</p>
+    {% if connections %}
+    <div class="table-wrap"><table><tbody>
+      {% for c in connections %}
+      <tr>
+        <td><strong dir="ltr">{{ c.address }}</strong>{% if c.display_name %}<br><span class="muted">{{ c.display_name }}</span>{% endif %}</td>
+        <td dir="ltr" class="start">{{ c.host }}:{{ c.port }}</td>
+        <td>{% if c.status == 'connected' %}<span class="chip ok">{{ t('status.connected') }}</span>{% else %}<span class="chip warn" title="{{ c.error or '' }}">{{ t('status.error') }}</span>{% endif %}</td>
+        <td class="end"><form method="post" action="/orgs/{{ org.id }}/connections/{{ c.id }}/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger small" type="submit">{{ t('remove') }}</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+    {% with form_action="/orgs/" ~ org.id ~ "/connections", back="org", open_form=not connections %}{% include "pages/_mailbox_form.html" %}{% endwith %}
+  </section>
+</div>
+{% endblock %}
