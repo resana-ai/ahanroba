@@ -1,0 +1,61 @@
+- id: ahanroba-recruiter
+  product: ahanroba
+  name: ریکروتر
+  name_en: Recruiter
+  seat_price_irr: 49000000
+  seat_price_usd: 79
+  min_seats: 1
+  entitlements:
+    comms:sms_segment_price_irr: 1200
+    ahanroba:records: 20000
+    ahanroba:network_views_per_month: 200
+    ahanroba:network_requests_per_month: 50
+    ahanroba:campaign_emails_per_month: 2000
+    ahanroba:active_campaigns: 5
+    ahanroba:missions_per_month: 5
+    ahanroba:saved_search_alerts: 20
+    ahanroba:import_files_per_batch: 10000
+    ahanroba:reports: false
+    ahanroba:api_access: false
+    ahanroba:sso: false
+- id: ahanroba-agency
+  product: ahanroba
+  name: آژانس و تیم
+  name_en: Agency & team
+  seat_price_irr: 79000000
+  seat_price_usd: 129
+  min_seats: 3
+  entitlements:
+    comms:sms_segment_price_irr: 1200
+    ahanroba:records: 200000
+    ahanroba:network_views_per_month: 1000
+    ahanroba:network_requests_per_month: 200
+    ahanroba:campaign_emails_per_month: 10000
+    ahanroba:active_campaigns: 20
+    ahanroba:missions_per_month: 20
+    ahanroba:saved_search_alerts: 50
+    ahanroba:import_files_per_batch: 10000
+    ahanroba:reports: true
+    ahanroba:api_access: true
+    ahanroba:sso: false
+- id: ahanroba-enterprise
+  product: ahanroba
+  name: سازمانی
+  name_en: Enterprise
+  seat_price_irr: null
+  seat_price_usd: null
+  min_seats: 10
+  public: false
+  entitlements:
+    comms:sms_segment_price_irr: 1200
+    ahanroba:records: 2000000
+    ahanroba:network_views_per_month: 5000
+    ahanroba:network_requests_per_month: 1000
+    ahanroba:campaign_emails_per_month: 100000
+    ahanroba:active_campaigns: 100
+    ahanroba:missions_per_month: 100
+    ahanroba:saved_search_alerts: 200
+    ahanroba:import_files_per_batch: 10000
+    ahanroba:reports: true
+    ahanroba:api_access: true
+    ahanroba:sso: true
