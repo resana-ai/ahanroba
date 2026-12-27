@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  AHANROBA_PUBLIC_URL: {{ printf "https://%s" .Values.host | quote }}
+  AHANROBA_OIDC_ISSUER: {{ .Values.platform.issuer | quote }}
+  AHANROBA_OIDC_JWKS_URL: {{ printf "%s/oauth/jwks" .Values.platform.internalUrl | quote }}
+  AHANROBA_PLATFORM_API_URL: {{ printf "%s/platform/v1" .Values.platform.internalUrl | quote }}
+  AHANROBA_PLATFORM_TOKEN_URL: {{ printf "%s/oauth/token" .Values.platform.internalUrl | quote }}
+  AHANROBA_PLATFORM_CLIENT_ID: ahanroba-api
+  AHANROBA_KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  AHANROBA_REDIS_URL: {{ printf "%s/0" .Values.data.redisUrl | quote }}
+  AHANROBA_SEARCH_URL: {{ printf "http://%s-search:8001" .Release.Name | quote }}
+  AHANROBA_S3_ENDPOINT: {{ .Values.data.s3Endpoint | quote }}
+  AHANROBA_S3_PUBLIC_ENDPOINT: {{ .Values.data.s3PublicEndpoint | quote }}
+  AHANROBA_S3_BUCKET: {{ .Values.data.s3Bucket | quote }}
+  {{- $mcpHosts := list .Values.host }}
+  {{- if and .Values.hireStack.offerTools .Values.hireStack.coreInternalUrl }}
+  {{- $mcpHosts = append $mcpHosts (printf "%s-api.%s.svc:8000" .Release.Name .Release.Namespace) }}
+  AHANROBA_ECOSYSTEM_MCP_URL: {{ printf "http://%s-api.%s.svc:8000" .Release.Name .Release.Namespace | quote }}
+  {{- end }}
+  AHANROBA_MCP_ALLOWED_HOSTS: {{ $mcpHosts | toJson | quote }}
+  {{- with .Values.hireStack.coreInternalUrl }}
+  AHANROBA_ECOSYSTEM_TOKEN_URL: {{ printf "%s/oauth/token" (trimSuffix "/" .) | quote }}
+  {{- end }}
+  {{- with .Values.hireStack.coreUrl }}
+  AHANROBA_ECOSYSTEM_ISSUER: {{ trimSuffix "/" . | quote }}
+  {{- end }}
+  AHANROBA_SEARCH_OPENSEARCH_URL: {{ .Values.data.opensearchUrl | quote }}
+  AHANROBA_SEARCH_QDRANT_URL: {{ .Values.data.qdrantUrl | quote }}
+  AHANROBA_SEARCH_REDIS_URL: {{ printf "%s/1" .Values.data.redisUrl | quote }}
+  AHANROBA_SEARCH_KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  AHANROBA_SEARCH_API_INTERNAL_URL: {{ printf "http://%s-api:8000" .Release.Name | quote }}
+  AHANROBA_SEARCH_OIDC_ISSUER: {{ .Values.platform.issuer | quote }}
+  AHANROBA_SEARCH_OIDC_JWKS_URL: {{ printf "%s/oauth/jwks" .Values.platform.internalUrl | quote }}
+  AHANROBA_SEARCH_PLATFORM_API_URL: {{ printf "%s/platform/v1" .Values.platform.internalUrl | quote }}
+  AHANROBA_SEARCH_PLATFORM_TOKEN_URL: {{ printf "%s/oauth/token" .Values.platform.internalUrl | quote }}
+  AHANROBA_IMPORT_KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  AHANROBA_IMPORT_API_INTERNAL_URL: {{ printf "http://%s-api:8000" .Release.Name | quote }}
+  AHANROBA_IMPORT_PLATFORM_API_URL: {{ printf "%s/platform/v1" .Values.platform.internalUrl | quote }}
+  AHANROBA_IMPORT_PLATFORM_TOKEN_URL: {{ printf "%s/oauth/token" .Values.platform.internalUrl | quote }}
+  AHANROBA_IMPORT_S3_ENDPOINT: {{ .Values.data.s3Endpoint | quote }}
+  AHANROBA_IMPORT_S3_BUCKET: {{ .Values.data.s3Bucket | quote }}
+  AHANROBA_AGENT_KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  AHANROBA_AGENT_API_INTERNAL_URL: {{ printf "http://%s-api:8000" .Release.Name | quote }}
+  AHANROBA_AGENT_SEARCH_INTERNAL_URL: {{ printf "http://%s-search:8001" .Release.Name | quote }}
+  AHANROBA_AGENT_PLATFORM_API_URL: {{ printf "%s/platform/v1" .Values.platform.internalUrl | quote }}
+  AHANROBA_AGENT_PLATFORM_TOKEN_URL: {{ printf "%s/oauth/token" .Values.platform.internalUrl | quote }}
+  API_INTERNAL_URL: {{ printf "http://%s-api:8000" .Release.Name | quote }}
+  OIDC_ISSUER: {{ .Values.platform.issuer | quote }}
+  OIDC_INTERNAL_URL: {{ .Values.platform.internalUrl | quote }}
+  OIDC_CLIENT_ID: ahanroba-web
+  PUBLIC_URL: {{ printf "https://%s" .Values.host | quote }}
+  STORAGE_PUBLIC_URL: {{ .Values.data.s3PublicEndpoint | quote }}
+  {{- with .Values.hireStack.coreUrl }}
+  RESANA_HIRE_CORE_URL: {{ . | quote }}
+  {{- end }}
+  COOKIE_SECURE: "true"
