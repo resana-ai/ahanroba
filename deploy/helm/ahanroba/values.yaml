@@ -1,0 +1,237 @@
+image:
+  registry: ghcr.io
+  repository: resana-ai/ahanroba
+  tag: ""
+  digests: {}
+  requireDigests: false
+  pullPolicy: IfNotPresent
+
+host: ahanroba.resana.ai
+gateway:
+  enabled: true
+  name: public
+  namespace: envoy-gateway-system
+
+platform:
+  issuer: https://accounts.resana.ai
+  internalUrl: http://resana-core.core.svc.cluster.local:8090
+  namespace: core
+
+hireStack:
+  # Public URL of the shared Resana Core, which is also the issuer on its tokens.
+  # Turns on Settings → Browser companion.
+  coreUrl: ""
+  # How the API reaches the shared Core inside the cluster, e.g. http://platform.resana-hire.svc:8080.
+  coreInternalUrl: ""
+  # The shared Core's namespace and port, for the network policies.
+  coreNamespace: ""
+  corePort: 8080
+  # Offer Ahanroba's tools to the browser companion and Copilot through the shared Core's MCP
+  # gateway. Needs coreInternalUrl and AHANROBA_ECOSYSTEM_CLIENT_SECRET in the secret store.
+  offerTools: false
+
+kafka:
+  bootstrap: kafka-bootstrap.kafka.svc.cluster.local:9092
+  namespace: kafka
+
+data:
+  namespace: data
+  redisUrl: redis://valkey.data.svc.cluster.local:6379
+  opensearchUrl: http://opensearch.data.svc.cluster.local:9200
+  qdrantUrl: http://qdrant.data.svc.cluster.local:6333
+  s3Endpoint: http://seaweedfs-s3.data.svc.cluster.local:8333
+  s3PublicEndpoint: https://files.resana.ai
+  s3Bucket: ahanroba
+
+config:
+  ENVIRONMENT: production # the web refuses to start without real secrets and an https address
+  AHANROBA_ENV: prod
+  AHANROBA_SENDING_DOMAIN: mail.ahanroba.resana.ai
+  AHANROBA_RATE_LIMITS: "{}"
+  AHANROBA_SEARCH_ENV: prod
+  AHANROBA_IMPORT_ENV: prod
+  AHANROBA_AGENT_ENV: prod
+
+components:
+  web:
+    enabled: true
+    image: web
+    port: 3000
+    replicas: 3
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 10, targetCPU: 70 }
+    probes: { liveness: /healthz, readiness: /healthz }
+    pdb: { minAvailable: 2 }
+  api:
+    enabled: true
+    envPrefix: AHANROBA_
+    image: api
+    args: ["serve"]
+    port: 8000
+    replicas: 3
+    resources: { requests: { cpu: 250m, memory: 320Mi }, limits: { memory: 640Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 20, targetCPU: 65 }
+    probes: { liveness: /livez, readiness: /readyz, startup: /livez }
+    pdb: { minAvailable: 2 }
+    metrics: true
+  api-worker:
+    enabled: true
+    envPrefix: AHANROBA_
+    metricsPort: 9464
+    image: api
+    args: ["worker"]
+    replicas: 2
+    resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { memory: 512Mi } }
+    keda:
+      {
+        enabled: true,
+        topic: core.message,
+        consumerGroup: ahanroba-api,
+        lagThreshold: "100",
+        minReplicas: 2,
+        maxReplicas: 10,
+      }
+  search:
+    enabled: true
+    envPrefix: AHANROBA_SEARCH_
+    image: search
+    args: ["serve"]
+    port: 8001
+    replicas: 2
+    resources: { requests: { cpu: 250m, memory: 384Mi }, limits: { memory: 768Mi } }
+    autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 12, targetCPU: 65 }
+    probes: { liveness: /livez, readiness: /readyz, startup: /livez }
+    pdb: { minAvailable: 1 }
+    metrics: true
+  search-worker:
+    enabled: true
+    envPrefix: AHANROBA_SEARCH_
+    metricsPort: 9464
+    image: search
+    args: ["worker"]
+    replicas: 1
+    resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { memory: 512Mi } }
+    keda:
+      {
+        enabled: true,
+        topic: ahanroba-int.index,
+        consumerGroup: ahanroba-search,
+        lagThreshold: "200",
+        minReplicas: 1,
+        maxReplicas: 8,
+      }
+  import:
+    enabled: true
+    envPrefix: AHANROBA_IMPORT_
+    metricsPort: 9464
+    image: import
+    args: []
+    replicas: 1
+    resources: { requests: { cpu: 500m, memory: 512Mi }, limits: { memory: 1536Mi } }
+    keda:
+      {
+        enabled: true,
+        topic: ahanroba-int.imports,
+        consumerGroup: ahanroba-import,
+        lagThreshold: "5",
+        minReplicas: 1,
+        maxReplicas: 12,
+      }
+  agent:
+    enabled: true
+    envPrefix: AHANROBA_AGENT_
+    metricsPort: 9464
+    image: agent
+    args: ["worker"]
+    replicas: 1
+    resources: { requests: { cpu: 250m, memory: 320Mi }, limits: { memory: 640Mi } }
+    keda:
+      {
+        enabled: true,
+        topic: ahanroba-int.missions,
+        consumerGroup: ahanroba-agent,
+        lagThreshold: "3",
+        minReplicas: 1,
+        maxReplicas: 6,
+      }
+
+routes:
+  - { path: /mcp, component: api }
+  - { path: /, component: web }
+
+secrets:
+  externalSecrets: true
+  store: vault
+  storeKind: ClusterSecretStore
+  path: products/ahanroba
+  refreshInterval: 1h
+
+migrations:
+  enabled: true
+  activeDeadlineSeconds: 900
+
+postgres:
+  enabled: true
+  instances: 3
+  image: ghcr.io/cloudnative-pg/postgresql:18
+  storage: 50Gi
+  maxConnections: "300"
+  backups:
+    enabled: true
+    objectStore: ahanroba-backups
+  pooler:
+    enabled: true
+    instances: 2
+  credentials:
+    owner: products/ahanroba/postgres-owner
+    app: products/ahanroba/postgres-app
+
+networkPolicy:
+  enabled: true
+  # The API worker delivers webhooks to customer endpoints on the internet.
+  webhookEgress:
+    enabled: true
+    ports: [443]
+    exceptCidrs:
+      [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 127.0.0.0/8]
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+
+jobs:
+  enabled: true
+  timeZone: Asia/Tehran
+  activeDeadlineSeconds: 3000
+  resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+  schedules:
+    recompute_contactability: "15 1 * * *"
+    not_now_reminders: "30 9 * * *"
+    re_permission_suggest: "0 10 * * 6"
+    retention: "0 3 * * *"
+    purge: "45 3 * * *"
+    sender_health: "5 * * * *"
+    sender_warmup: "0 6 * * *"
+    network_request_expiry: "20 4 * * *"
+    anomalies: "10 * * * *"
+    usage_report: "2 * * * *"
+    campaign_recheck: "35 * * * *"
+    task_due_reminders: "*/15 * * * *"
+    kadr_status_sync: "25 * * * *"
+    mission_resume: "*/10 * * * *"
+
+observability:
+  runbooks: https://github.com/resana-ai/ahanroba/blob/HEAD/docs/runbooks
+  slos:
+    enabled: true
+  alerts:
+    enabled: true
+    consumerLagThreshold: 1000
+    webhookBacklogSeconds: 600
+  dashboards:
+    enabled: true
+
+podSecurity:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001

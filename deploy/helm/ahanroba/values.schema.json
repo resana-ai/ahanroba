@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["image", "host", "platform", "kafka", "data", "components", "secrets"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "required": ["registry", "repository"],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string"
+        },
+        "requireDigests": { "type": "boolean" },
+        "digests": {
+          "type": "object",
+          "propertyNames": { "enum": ["api", "web", "search", "import", "agent"] },
+          "additionalProperties": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+        },
+        "pullPolicy": {
+          "enum": ["Always", "IfNotPresent", "Never"]
+        }
+      }
+    },
+    "host": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "gateway": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "hireStack": {
+      "type": "object",
+      "description": "The Resana Hire Stack this company is linked to, if any.",
+      "properties": {
+        "coreUrl": {
+          "type": "string",
+          "description": "Public URL of the shared Resana Core and the issuer on its tokens; turns on Settings → Browser companion."
+        },
+        "coreInternalUrl": {
+          "type": "string",
+          "description": "How the API reaches the shared Core inside the cluster."
+        },
+        "coreNamespace": {
+          "type": "string",
+          "description": "Namespace of the shared Core, for the network policies."
+        },
+        "corePort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port of the shared Core's service."
+        },
+        "offerTools": {
+          "type": "boolean",
+          "description": "Offer Ahanroba's tools on the shared Core's MCP gateway."
+        }
+      },
+      "additionalProperties": false
+    },
+    "platform": {
+      "type": "object",
+      "required": ["issuer", "internalUrl", "namespace"],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "internalUrl": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "kafka": {
+      "type": "object",
+      "required": ["bootstrap", "namespace"],
+      "properties": {
+        "bootstrap": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "namespace",
+        "redisUrl",
+        "opensearchUrl",
+        "qdrantUrl",
+        "s3Endpoint",
+        "s3PublicEndpoint",
+        "s3Bucket"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "image", "resources"],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "image": {
+            "enum": ["web", "api", "search", "import", "agent"]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "replicas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resources": {
+            "type": "object"
+          },
+          "metrics": {
+            "type": "boolean"
+          },
+          "autoscaling": {
+            "type": "object",
+            "required": ["enabled"],
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "minReplicas": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxReplicas": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "targetCPU": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            }
+          },
+          "keda": {
+            "type": "object",
+            "required": ["enabled"],
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "consumerGroup": {
+                "type": "string"
+              },
+              "lagThreshold": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "minReplicas": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxReplicas": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "probes": {
+            "type": "object",
+            "required": ["liveness", "readiness"],
+            "properties": {
+              "liveness": {
+                "type": "string"
+              },
+              "readiness": {
+                "type": "string"
+              },
+              "startup": {
+                "type": "string"
+              }
+            }
+          },
+          "pdb": {
+            "type": "object",
+            "required": ["minAvailable"],
+            "properties": {
+              "minAvailable": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "envPrefix": {
+            "type": "string",
+            "pattern": "^AHANROBA_([A-Z]+_)?$"
+          },
+          "metricsPort": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 65535
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "component"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "component": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "required": ["externalSecrets", "store", "storeKind", "path"],
+      "properties": {
+        "externalSecrets": {
+          "type": "boolean"
+        },
+        "store": {
+          "type": "string"
+        },
+        "storeKind": {
+          "enum": ["SecretStore", "ClusterSecretStore"]
+        },
+        "path": {
+          "type": "string"
+        },
+        "refreshInterval": {
+          "type": "string"
+        }
+      }
+    },
+    "migrations": {
+      "type": "object"
+    },
+    "postgres": {
+      "type": "object"
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "serviceMonitor": {
+      "type": "object"
+    },
+    "podSecurity": {
+      "type": "object",
+      "properties": {
+        "runAsUser": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runAsGroup": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fsGroup": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "required": ["runbooks", "slos", "alerts", "dashboards"],
+      "additionalProperties": false,
+      "properties": {
+        "runbooks": {
+          "type": "string",
+          "format": "uri"
+        },
+        "slos": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alerts": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "consumerLagThreshold": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "dashboards": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "jobs": {
+      "type": "object",
+      "required": ["enabled", "timeZone", "schedules"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "activeDeadlineSeconds": {
+          "type": "integer",
+          "minimum": 60
+        },
+        "resources": {
+          "type": "object"
+        },
+        "schedules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\S+( \\S+){4}$"
+          }
+        }
+      }
+    }
+  }
+}
