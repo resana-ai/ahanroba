@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smoke
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    {{- include "ahanroba.podSecurity" . | nindent 4 }}
+  containers:
+    - name: smoke
+      image: {{ include "ahanroba.image" (list . "api") | quote }}
+      command: ["python", "-c"]
+      args:
+        - |
+          import json, urllib.request
+          for url in ("http://{{ .Release.Name }}-api:8000/readyz", "http://{{ .Release.Name }}-search:8001/readyz", "http://{{ .Release.Name }}-web:3000/healthz"):
+              with urllib.request.urlopen(url, timeout=10) as resp:
+                  assert resp.status == 200, url
+          spec = json.load(urllib.request.urlopen("http://{{ .Release.Name }}-api:8000/openapi.json", timeout=10))
+          assert spec["info"]["title"] == "Ahanroba API"
+      securityContext:
+        {{- include "ahanroba.containerSecurity" . | nindent 8 }}
