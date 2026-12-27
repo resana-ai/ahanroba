@@ -1,0 +1,14 @@
+apiVersion: v2
+name: ahanroba
+description: Ahanroba — sourcing and talent CRM for Resana Hire
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
+home: https://ahanroba.resana.ai
+icon: https://raw.githubusercontent.com/resana-ai/ahanroba/main/apps/web/public/icon-512.png
+sources:
+  - https://github.com/resana-ai/ahanroba
+keywords: [resana, hire, sourcing, crm]
+annotations:
+  resana.ai/product: ahanroba
