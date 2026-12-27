@@ -1,0 +1,58 @@
+- client_id: ahanroba-web
+  name: آهنربا · Ahanroba
+  kind: public
+  grant_types: [authorization_code, refresh_token]
+  redirect_uris:
+    - ${AHANROBA_WEB_URL}/bff/auth/callback
+  post_logout_redirect_uris:
+    - ${AHANROBA_WEB_URL}/bff/auth/signed-out
+  audience: [ahanroba, resana-platform]
+  scopes:
+    - ahanroba.talent:read
+    - ahanroba.talent:write
+    - ahanroba.contacts:read
+    - ahanroba.imports:write
+    - ahanroba.search:read
+    - ahanroba.network:write
+    - ahanroba.pools:read
+    - ahanroba.pools:write
+    - ahanroba.campaigns:read
+    - ahanroba.campaigns:write
+    - ahanroba.inbox:read
+    - ahanroba.inbox:write
+    - ahanroba.missions:read
+    - ahanroba.missions:write
+    - ahanroba.compliance:read
+    - ahanroba.compliance:write
+    - ahanroba.exports:write
+    - ahanroba.settings:write
+    - ahanroba.ops:read
+    - ahanroba.ops:write
+- client_id: ahanroba-api
+  name: Ahanroba API
+  kind: confidential
+  secret_env: CORE_CLIENT_SECRET_AHANROBA_API
+  grant_types: [client_credentials]
+  audience: [resana-platform, ahanroba-internal]
+  scopes: [platform, ahanroba.internal]
+- client_id: ahanroba-search
+  name: Ahanroba search
+  kind: confidential
+  secret_env: CORE_CLIENT_SECRET_AHANROBA_SEARCH
+  grant_types: [client_credentials]
+  audience: [resana-platform, ahanroba-internal]
+  scopes: [platform, ahanroba.internal]
+- client_id: ahanroba-import
+  name: Ahanroba import worker
+  kind: confidential
+  secret_env: CORE_CLIENT_SECRET_AHANROBA_IMPORT
+  grant_types: [client_credentials]
+  audience: [resana-platform, ahanroba-internal]
+  scopes: [platform, ahanroba.internal]
+- client_id: ahanroba-agent
+  name: Ahanroba sourcing agent
+  kind: confidential
+  secret_env: CORE_CLIENT_SECRET_AHANROBA_AGENT
+  grant_types: [client_credentials]
+  audience: [resana-platform, ahanroba-internal]
+  scopes: [platform, ahanroba.internal]
