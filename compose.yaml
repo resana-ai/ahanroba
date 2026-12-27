@@ -1,0 +1,386 @@
+name: ahanroba
+
+x-build-core: &build-core
+  context: .
+  dockerfile: deploy/docker/core.Dockerfile
+  args: { MIRROR: "${MIRROR:-docker.io}" }
+  secrets: [ca_bundle]
+
+x-build-api: &build-api
+  context: .
+  dockerfile: deploy/docker/python.Dockerfile
+  args: { APP: api, MIRROR: "${MIRROR:-docker.io}" }
+  secrets: [ca_bundle]
+
+x-build-search: &build-search
+  context: .
+  dockerfile: deploy/docker/python.Dockerfile
+  args: { APP: search, MIRROR: "${MIRROR:-docker.io}" }
+  secrets: [ca_bundle]
+
+x-build-import: &build-import
+  context: .
+  dockerfile: deploy/docker/python.Dockerfile
+  args: { APP: import, MIRROR: "${MIRROR:-docker.io}" }
+  secrets: [ca_bundle]
+
+x-build-agent: &build-agent
+  context: .
+  dockerfile: deploy/docker/python.Dockerfile
+  args: { APP: agent, MIRROR: "${MIRROR:-docker.io}" }
+  secrets: [ca_bundle]
+
+x-python: &python
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    valkey: { condition: service_healthy }
+    redpanda: { condition: service_healthy }
+    core: { condition: service_healthy }
+
+x-platform: &platform
+  AHANROBA_PUBLIC_URL: http://localhost:3000
+  AHANROBA_OIDC_ISSUER: http://localhost:8090
+  AHANROBA_OIDC_JWKS_URL: http://core:8090/oauth/jwks
+  AHANROBA_PLATFORM_API_URL: http://core:8090/platform/v1
+  AHANROBA_PLATFORM_TOKEN_URL: http://core:8090/oauth/token
+
+x-api-env: &api-env
+  <<: *platform
+  AHANROBA_ENV: dev
+  AHANROBA_SENDING_DOMAIN: mail.ahanroba.localhost
+  AHANROBA_WEBHOOKS_ALLOW_PRIVATE_TARGETS: "true"
+  AHANROBA_DATABASE_URL: postgresql+asyncpg://ahanroba_app:${AHANROBA_APP_DB_PASSWORD}@postgres:5432/ahanroba
+  AHANROBA_REDIS_URL: redis://valkey:6379/0
+  AHANROBA_KAFKA_BOOTSTRAP: redpanda:9092
+  AHANROBA_PLATFORM_CLIENT_ID: ahanroba-api
+  AHANROBA_PLATFORM_CLIENT_SECRET: ${CLIENT_SECRET_AHANROBA_API}
+  AHANROBA_SEARCH_URL: http://search:8001
+  AHANROBA_CONTACT_MASTER_KEY: ${CONTACT_MASTER_KEY}
+  AHANROBA_CONTACT_HASH_KEY: ${CONTACT_HASH_KEY}
+  AHANROBA_S3_ENDPOINT: http://s3:8333
+  AHANROBA_S3_PUBLIC_ENDPOINT: http://localhost:8333
+  AHANROBA_S3_BUCKET: ahanroba
+  AHANROBA_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  AHANROBA_S3_SECRET_KEY: ${S3_SECRET_KEY}
+  AHANROBA_MCP_ALLOWED_HOSTS: '["localhost:8000", "api:8000"]'
+
+services:
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    command: ["postgres", "-c", "max_connections=300"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      CORE_DB_PASSWORD: ${CORE_DB_PASSWORD}
+      AHANROBA_DB_PASSWORD: ${AHANROBA_DB_PASSWORD}
+      AHANROBA_APP_DB_PASSWORD: ${AHANROBA_APP_DB_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql
+      - ./deploy/compose/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 30
+
+  valkey:
+    image: ${MIRROR:-docker.io}/valkey/valkey:9-alpine
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      retries: 30
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      retries: 30
+
+  opensearch:
+    image: ${MIRROR:-docker.io}/opensearchproject/opensearch:3
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      cluster.routing.allocation.disk.watermark.low: 2gb
+      cluster.routing.allocation.disk.watermark.high: 1gb
+      cluster.routing.allocation.disk.watermark.flood_stage: 512mb
+    volumes: [opensearch:/usr/share/opensearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health"]
+      interval: 5s
+      retries: 60
+
+  qdrant:
+    image: ${MIRROR:-docker.io}/qdrant/qdrant:v1.15.5
+    volumes: [qdrant:/qdrant/storage]
+
+  s3:
+    image: ${MIRROR:-docker.io}/chrislusf/seaweedfs:latest
+    command:
+      [
+        "server",
+        "-s3",
+        "-dir=/data",
+        "-s3.port=8333",
+        "-volume.max=0",
+        "-master.volumeSizeLimitMB=64",
+      ]
+    environment:
+      WEED_S3_SSE_KEK: ${S3_SSE_KEK}
+    ports: ["8333:8333"]
+    volumes: [s3:/data]
+
+  mailpit:
+    image: ${MIRROR:-docker.io}/axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports: ["8025:8025"]
+
+  clamav:
+    image: ${MIRROR:-docker.io}/clamav/clamav:stable
+
+  core-migrate:
+    build: *build-core
+    image: ahanroba/resana-core:dev
+    command: ["migrate"]
+    environment: &core-env
+      CORE_ENV: dev
+      CORE_PUBLIC_URL: http://localhost:8090
+      CORE_DATABASE_URL: postgresql+asyncpg://resana_core:${CORE_DB_PASSWORD}@postgres:5432/resana_core
+      CORE_SECRET_KEY: ${CORE_SECRET_KEY}
+      CORE_CONTACT_HASH_KEY: ${CONTACT_HASH_KEY}
+      CORE_KAFKA_BOOTSTRAP: redpanda:9092
+      AHANROBA_WEB_URL: http://localhost:3000
+      CORE_PRODUCT_URL: http://localhost:3000
+      CORE_SMTP_HOST: mailpit
+      CORE_SMTP_PORT: "1025"
+      CORE_SMTP_STARTTLS: "false"
+      CORE_MAIL_FROM: Resana <no-reply@resana.localhost>
+      CORE_INBOUND_DOMAIN: reply.ahanroba.localhost
+      CORE_CLAMAV_HOST: clamav
+      CORE_SMS_WEBHOOK_SECRET: ${SMS_WEBHOOK_SECRET}
+      CORE_AI_PROVIDER: ${CORE_AI_PROVIDER:-openai}
+      CORE_OPENAI_BASE_URL: https://openrouter.ai/api/v1
+      CORE_OPENAI_API_KEY: ${OPENROUTER_API_KEY}
+      # Today's free OpenRouter models, chosen from the live catalog by `make models` (make dev runs it).
+      CORE_AI_MODEL_FAST: ${CORE_AI_MODEL_FAST:?run make models to choose today's free models}
+      CORE_AI_MODEL_SMART: ${CORE_AI_MODEL_SMART:?run make models to choose today's free models}
+      CORE_AI_FALLBACK_MODELS: ${CORE_AI_FALLBACK_MODELS:-[]}
+      CORE_AI_FREE_MODELS_ONLY: "true"
+      CORE_AI_EXTRA_BODY: '{"reasoning": {"enabled": false}}'
+      CORE_AI_APP_NAME: Ahanroba dev
+      CORE_CLIENT_SECRET_AHANROBA_API: ${CLIENT_SECRET_AHANROBA_API}
+      CORE_CLIENT_SECRET_AHANROBA_SEARCH: ${CLIENT_SECRET_AHANROBA_SEARCH}
+      CORE_CLIENT_SECRET_AHANROBA_IMPORT: ${CLIENT_SECRET_AHANROBA_IMPORT}
+      CORE_CLIENT_SECRET_AHANROBA_AGENT: ${CLIENT_SECRET_AHANROBA_AGENT}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  core:
+    image: ahanroba/resana-core:dev
+    build: *build-core
+    command: ["serve"]
+    environment: *core-env
+    ports: ["8090:8090"]
+    volumes: [models:/var/cache/resana/models]
+    depends_on:
+      core-migrate: { condition: service_completed_successfully }
+      redpanda: { condition: service_healthy }
+      mailpit: { condition: service_started }
+      clamav: { condition: service_started }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8090/readyz')",
+        ]
+      interval: 5s
+      retries: 60
+
+  core-worker:
+    image: ahanroba/resana-core:dev
+    build: *build-core
+    command: ["worker"]
+    environment: *core-env
+    ports: ["2525:2525"]
+    volumes: [models:/var/cache/resana/models]
+    depends_on:
+      core: { condition: service_healthy }
+
+  api-migrate:
+    <<: *python
+    build: *build-api
+    image: ahanroba/api:dev
+    command: ["migrate"]
+    environment:
+      <<: *api-env
+      AHANROBA_DATABASE_URL: postgresql+asyncpg://ahanroba:${AHANROBA_DB_PASSWORD}@postgres:5432/ahanroba
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *python
+    image: ahanroba/api:dev
+    build: *build-api
+    command: ["serve"]
+    environment: *api-env
+    ports: ["8000:8000"]
+    depends_on:
+      api-migrate: { condition: service_completed_successfully }
+      core: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')",
+        ]
+      interval: 5s
+      retries: 40
+
+  api-worker:
+    <<: *python
+    image: ahanroba/api:dev
+    build: *build-api
+    command: ["worker"]
+    environment:
+      <<: *api-env
+      AHANROBA_DEV_SCHEDULER: "true"
+    depends_on:
+      api: { condition: service_healthy }
+
+  search:
+    <<: *python
+    image: ahanroba/search:dev
+    build: *build-search
+    command: ["serve"]
+    environment: &search-env
+      AHANROBA_SEARCH_ENV: dev
+      AHANROBA_SEARCH_OPENSEARCH_URL: http://opensearch:9200
+      AHANROBA_SEARCH_QDRANT_URL: http://qdrant:6333
+      AHANROBA_SEARCH_REDIS_URL: redis://valkey:6379/1
+      AHANROBA_SEARCH_KAFKA_BOOTSTRAP: redpanda:9092
+      AHANROBA_SEARCH_API_INTERNAL_URL: http://api:8000
+      AHANROBA_SEARCH_OIDC_ISSUER: http://localhost:8090
+      AHANROBA_SEARCH_OIDC_JWKS_URL: http://core:8090/oauth/jwks
+      AHANROBA_SEARCH_PLATFORM_API_URL: http://core:8090/platform/v1
+      AHANROBA_SEARCH_PLATFORM_TOKEN_URL: http://core:8090/oauth/token
+      AHANROBA_SEARCH_CLIENT_SECRET: ${CLIENT_SECRET_AHANROBA_SEARCH}
+    depends_on:
+      opensearch: { condition: service_healthy }
+      qdrant: { condition: service_started }
+      core: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/readyz')",
+        ]
+      interval: 5s
+      retries: 40
+
+  search-worker:
+    <<: *python
+    image: ahanroba/search:dev
+    build: *build-search
+    command: ["worker"]
+    environment: *search-env
+    depends_on:
+      search: { condition: service_healthy }
+
+  import:
+    <<: *python
+    image: ahanroba/import:dev
+    build: *build-import
+    command: []
+    environment:
+      AHANROBA_IMPORT_ENV: dev
+      AHANROBA_IMPORT_KAFKA_BOOTSTRAP: redpanda:9092
+      AHANROBA_IMPORT_API_INTERNAL_URL: http://api:8000
+      AHANROBA_IMPORT_PLATFORM_API_URL: http://core:8090/platform/v1
+      AHANROBA_IMPORT_PLATFORM_TOKEN_URL: http://core:8090/oauth/token
+      AHANROBA_IMPORT_CLIENT_SECRET: ${CLIENT_SECRET_AHANROBA_IMPORT}
+      AHANROBA_IMPORT_CONTACT_HASH_KEY: ${CONTACT_HASH_KEY}
+      AHANROBA_IMPORT_S3_ENDPOINT: http://s3:8333
+      AHANROBA_IMPORT_S3_BUCKET: ahanroba
+      AHANROBA_IMPORT_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      AHANROBA_IMPORT_S3_SECRET_KEY: ${S3_SECRET_KEY}
+    depends_on:
+      api: { condition: service_healthy }
+
+  agent-migrate:
+    <<: *python
+    image: ahanroba/agent:dev
+    build: *build-agent
+    command: ["migrate"]
+    environment: &agent-env
+      AHANROBA_AGENT_ENV: dev
+      AHANROBA_AGENT_DATABASE_URL: postgresql+asyncpg://ahanroba:${AHANROBA_DB_PASSWORD}@postgres:5432/ahanroba
+      AHANROBA_AGENT_KAFKA_BOOTSTRAP: redpanda:9092
+      AHANROBA_AGENT_API_INTERNAL_URL: http://api:8000
+      AHANROBA_AGENT_SEARCH_INTERNAL_URL: http://search:8001
+      AHANROBA_AGENT_PLATFORM_API_URL: http://core:8090/platform/v1
+      AHANROBA_AGENT_PLATFORM_TOKEN_URL: http://core:8090/oauth/token
+      AHANROBA_AGENT_CLIENT_SECRET: ${CLIENT_SECRET_AHANROBA_AGENT}
+    depends_on:
+      api-migrate: { condition: service_completed_successfully }
+    restart: "no"
+
+  agent:
+    <<: *python
+    image: ahanroba/agent:dev
+    build: *build-agent
+    command: ["worker"]
+    environment: *agent-env
+    depends_on:
+      agent-migrate: { condition: service_completed_successfully }
+      search: { condition: service_healthy }
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web, MIRROR: "${MIRROR:-docker.io}" }
+      secrets: [ca_bundle]
+    image: ahanroba/web:dev
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      OIDC_ISSUER: http://localhost:8090
+      OIDC_INTERNAL_URL: http://core:8090
+      OIDC_CLIENT_ID: ahanroba-web
+      PUBLIC_URL: http://localhost:3000
+      STORAGE_PUBLIC_URL: http://localhost:8333
+      COOKIE_SECURE: "false"
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pg: {}
+  opensearch: {}
+  qdrant: {}
+  s3: {}
+  models: {}
+
+secrets:
+  ca_bundle:
+    file: ${CA_BUNDLE:-deploy/docker/no-extra-ca.pem}
