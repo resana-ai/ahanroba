@@ -1,0 +1,23 @@
+{{- if .Values.serviceMonitor.enabled }}
+{{- range $name, $c := .Values.components }}
+{{- if and $c.enabled $c.metricsPort }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "ahanroba.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "ahanroba.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $name }}
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ $.Values.serviceMonitor.interval }}
+{{- end }}
+{{- end }}
+{{- end }}
