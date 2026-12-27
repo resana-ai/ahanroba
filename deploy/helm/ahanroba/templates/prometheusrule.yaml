@@ -1,0 +1,84 @@
+{{- if .Values.observability.alerts.enabled }}
+{{- $runbooks := .Values.observability.runbooks }}
+{{- $ns := .Release.Namespace }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-alerts
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: ahanroba.pipeline
+      rules:
+        - alert: AhanrobaOutboxPublishFailing
+          expr: sum(increase(ahanroba_outbox_published_total{namespace="{{ $ns }}",outcome="failed"}[10m])) > 0 and sum(increase(ahanroba_outbox_published_total{namespace="{{ $ns }}",outcome="ok"}[10m])) == 0
+          for: 10m
+          labels: { severity: page, product: ahanroba }
+          annotations:
+            summary: The outbox relay cannot publish events to the bus
+            runbook: {{ printf "%s/outbox-publish.md" $runbooks }}
+        - alert: AhanrobaDeletionOpen
+          expr: max(ahanroba_outbox_refused{namespace="{{ $ns }}",kind="deletion"}) > 0
+          labels: { severity: page, product: ahanroba }
+          annotations:
+            summary: A step in deleting or exporting a person's data was refused or failed and is not finished
+            runbook: {{ printf "%s/outbox-publish.md" $runbooks }}
+        - alert: AhanrobaOutboxRefused
+          expr: max(ahanroba_outbox_refused{namespace="{{ $ns }}",kind="entry"}) > 0
+          for: 5m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: An event or audit entry was refused for good; it is set aside and needs a person
+            runbook: {{ printf "%s/outbox-publish.md" $runbooks }}
+        - alert: AhanrobaOutboxWaiting
+          expr: max(ahanroba_outbox_oldest_waiting_seconds{namespace="{{ $ns }}"}) > 300
+          for: 5m
+          labels: { severity: page, product: ahanroba }
+          annotations:
+            summary: Events or answers wait more than five minutes, so Core and the other products fall behind
+            runbook: {{ printf "%s/outbox-publish.md" $runbooks }}
+        - alert: AhanrobaOutboxMeasureMissing
+          expr: absent(ahanroba_outbox_oldest_waiting_seconds{namespace="{{ $ns }}"})
+          for: 15m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: The outbox is not measured, so its other alerts stay silent
+            runbook: {{ printf "%s/outbox-publish.md" $runbooks }}
+        - alert: AhanrobaConsumerLag
+          expr: max by (consumergroup, topic) (sum by (consumergroup, topic, partition) (kafka_consumergroup_lag{consumergroup=~"ahanroba-.*"})) > {{ .Values.observability.alerts.consumerLagThreshold }}
+          for: 15m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: "Consumer group {{ "{{ $labels.consumergroup }}" }} is behind on {{ "{{ $labels.topic }}" }}"
+            runbook: {{ printf "%s/consumer-lag.md" $runbooks }}
+        - alert: AhanrobaConsumerRetrying
+          expr: sum by (group, topic) (rate(ahanroba_events_handled_total{outcome="retry"}[5m])) > 0.1
+          for: 15m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: "Handlers in {{ "{{ $labels.group }}" }} keep failing on {{ "{{ $labels.topic }}" }}"
+            runbook: {{ printf "%s/consumer-retries.md" $runbooks }}
+        - alert: AhanrobaUnparseableEvents
+          expr: sum by (group, topic) (increase(ahanroba_events_handled_total{outcome="unparseable"}[15m])) > 0
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: "Events on {{ "{{ $labels.topic }}" }} are not valid CloudEvents"
+            runbook: {{ printf "%s/unparseable-events.md" $runbooks }}
+        - alert: AhanrobaWebhookBacklog
+          expr: max(ahanroba_webhook_backlog_seconds) > {{ .Values.observability.alerts.webhookBacklogSeconds }}
+          for: 10m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: Webhook deliveries are due but not being sent
+            runbook: {{ printf "%s/webhook-backlog.md" $runbooks }}
+    - name: ahanroba.ai
+      rules:
+        - alert: AhanrobaAiDegraded
+          expr: sum(rate(ahanroba_ai_calls_total{outcome!="ok"}[15m])) / sum(rate(ahanroba_ai_calls_total[15m])) > 0.5
+          for: 30m
+          labels: { severity: ticket, product: ahanroba }
+          annotations:
+            summary: Most AI calls fail, so search, previews and imports run on their rule-based fallbacks
+            runbook: {{ printf "%s/ai-degraded.md" $runbooks }}
+{{- end }}

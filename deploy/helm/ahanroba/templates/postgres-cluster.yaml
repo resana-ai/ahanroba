@@ -1,0 +1,88 @@
+{{- if .Values.postgres.enabled }}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-pg
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # before the migration, which needs it
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  instances: {{ .Values.postgres.instances }}
+  imageName: {{ .Values.postgres.image }}
+  storage:
+    size: {{ .Values.postgres.storage }}
+  postgresql:
+    parameters:
+      max_connections: {{ .Values.postgres.maxConnections | quote }}
+  bootstrap:
+    initdb:
+      database: ahanroba
+      owner: ahanroba
+      secret:
+        name: {{ .Release.Name }}-pg-owner
+  managed:
+    roles:
+      - name: ahanroba_app
+        ensure: present
+        login: true
+        superuser: false
+        createdb: false
+        createrole: false
+        bypassrls: false
+        passwordSecret:
+          name: {{ .Release.Name }}-pg-app
+  {{- if .Values.postgres.backups.enabled }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ .Values.postgres.backups.objectStore }}
+  {{- end }}
+  monitoring:
+    enablePodMonitor: true
+{{- if .Values.postgres.pooler.enabled }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: {{ .Release.Name }}-pg-pooler
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # the migration connects through it
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  cluster:
+    name: {{ .Release.Name }}-pg
+  instances: {{ .Values.postgres.pooler.instances }}
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+{{- end }}
+{{- if .Values.secrets.externalSecrets }}
+{{- range $role, $path := .Values.postgres.credentials }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $.Release.Name }}-pg-{{ $role }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # before the migration, which needs it
+  labels:
+    {{- include "ahanroba.labels" $ | nindent 4 }}
+spec:
+  refreshInterval: {{ $.Values.secrets.refreshInterval }}
+  secretStoreRef:
+    kind: {{ $.Values.secrets.storeKind }}
+    name: {{ $.Values.secrets.store }}
+  target:
+    name: {{ $.Release.Name }}-pg-{{ $role }}
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+  dataFrom:
+    - extract:
+        key: {{ $path }}
+{{- end }}
+{{- end }}
+{{- end }}
