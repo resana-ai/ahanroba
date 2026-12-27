@@ -1,0 +1,65 @@
+{{- if .Values.migrations.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "ahanroba.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ .Release.Name }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "ahanroba.podSecurity" . | nindent 8 }}
+      initContainers:
+        - name: api
+          image: {{ include "ahanroba.image" (list . "api") | quote }}
+          args: ["migrate"]
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+            - secretRef:
+                name: {{ include "ahanroba.secretName" . }}
+          env:
+            - name: AHANROBA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ahanroba.secretName" . }}
+                  key: AHANROBA_OWNER_DATABASE_URL
+          securityContext:
+            {{- include "ahanroba.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: agent
+          image: {{ include "ahanroba.image" (list . "agent") | quote }}
+          args: ["migrate"]
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+            - secretRef:
+                name: {{ include "ahanroba.secretName" . }}
+          securityContext:
+            {{- include "ahanroba.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+{{- end }}
