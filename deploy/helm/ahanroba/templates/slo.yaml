@@ -1,0 +1,143 @@
+{{- if .Values.observability.slos.enabled }}
+{{- $runbooks := .Values.observability.runbooks }}
+{{- $labels := dict "product" "ahanroba" "team" "ahanroba" }}
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  service: ahanroba-api
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+  slos:
+    - name: availability
+      objective: 99.9
+      description: Ahanroba API answers without server errors
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_response_status_code=~"5.."}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaApiAvailability
+        annotations:
+          runbook: {{ printf "%s/api-availability.md" $runbooks }}
+        pageAlert: { labels: { severity: page } }
+        ticketAlert: { labels: { severity: ticket } }
+    - name: read-latency
+      objective: 95
+      description: 95% of API reads finish within 300 ms
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_request_method="GET",http_route!~".*/events|/v1/exports/.*"}[{{ "{{.window}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="ahanroba-api",http_request_method="GET",http_route!~".*/events|/v1/exports/.*",le="0.3"}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_request_method="GET",http_route!~".*/events|/v1/exports/.*"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaApiReadLatency
+        annotations:
+          runbook: {{ printf "%s/api-latency.md" $runbooks }}
+        pageAlert: { disable: true }
+        ticketAlert: { labels: { severity: ticket } }
+    - name: write-latency
+      objective: 95
+      description: 95% of API writes finish within 800 ms
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_request_method=~"POST|PATCH|PUT|DELETE",http_route!~"/v1/search.*|.*/preview|.*/lint|.*/launch"}[{{ "{{.window}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="ahanroba-api",http_request_method=~"POST|PATCH|PUT|DELETE",http_route!~"/v1/search.*|.*/preview|.*/lint|.*/launch",le="0.8"}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_request_method=~"POST|PATCH|PUT|DELETE",http_route!~"/v1/search.*|.*/preview|.*/lint|.*/launch"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaApiWriteLatency
+        annotations:
+          runbook: {{ printf "%s/api-latency.md" $runbooks }}
+        pageAlert: { disable: true }
+        ticketAlert: { labels: { severity: ticket } }
+    - name: ai-assisted-latency
+      objective: 95
+      description: 95% of campaign previews, launches and template lints finish within 60 s
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route=~".*/preview|.*/lint|.*/launch"}[{{ "{{.window}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="ahanroba-api",http_route=~".*/preview|.*/lint|.*/launch",le="60.0"}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route=~".*/preview|.*/lint|.*/launch"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaAiAssistedLatency
+        annotations:
+          runbook: {{ printf "%s/api-latency.md" $runbooks }}
+        pageAlert: { disable: true }
+        ticketAlert: { labels: { severity: ticket } }
+    - name: preferences-availability
+      objective: 99.95
+      description: The public preference and opt-out endpoints answer without server errors
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route=~"/v1/public/.*",http_response_status_code=~"5.."}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route=~"/v1/public/.*"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaPreferencesAvailability
+        annotations:
+          runbook: {{ printf "%s/preferences-availability.md" $runbooks }}
+        pageAlert: { labels: { severity: page } }
+        ticketAlert: { labels: { severity: ticket } }
+---
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: {{ .Release.Name }}-search
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  service: ahanroba-search
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+  slos:
+    - name: availability
+      objective: 99.9
+      description: Ahanroba Search answers without server errors
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-search",http_response_status_code=~"5.."}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-search"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaSearchAvailability
+        annotations:
+          runbook: {{ printf "%s/search-availability.md" $runbooks }}
+        pageAlert: { labels: { severity: page } }
+        ticketAlert: { labels: { severity: ticket } }
+    - name: latency
+      objective: 95
+      description: 95% of searches over the org bank and the network finish within 3 s
+      sli:
+        events:
+          errorQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route="/v1/search",http_request_method="POST"}[{{ "{{.window}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="ahanroba-api",http_route="/v1/search",http_request_method="POST",le="3.0"}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(http_server_request_duration_seconds_count{service="ahanroba-api",http_route="/v1/search",http_request_method="POST"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaSearchLatency
+        annotations:
+          runbook: {{ printf "%s/search-latency.md" $runbooks }}
+        pageAlert: { disable: true }
+        ticketAlert: { labels: { severity: ticket } }
+---
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: {{ .Release.Name }}-import
+  labels:
+    {{- include "ahanroba.labels" . | nindent 4 }}
+spec:
+  service: ahanroba-import
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+  slos:
+    - name: parse-success
+      objective: 97
+      description: At least 97% of clean resume documents parse
+      sli:
+        events:
+          errorQuery: sum(rate(ahanroba_import_documents_total{outcome="failed"}[{{ "{{.window}}" }}]))
+          totalQuery: sum(rate(ahanroba_import_documents_total{outcome=~"parsed|failed"}[{{ "{{.window}}" }}]))
+      alerting:
+        name: AhanrobaImportParseSuccess
+        annotations:
+          runbook: {{ printf "%s/import-parse-success.md" $runbooks }}
+        pageAlert: { disable: true }
+        ticketAlert: { labels: { severity: ticket } }
+{{- end }}
