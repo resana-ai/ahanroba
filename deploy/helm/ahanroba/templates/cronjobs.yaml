@@ -1,0 +1,56 @@
+{{- if .Values.jobs.enabled }}
+{{- range $name, $schedule := .Values.jobs.schedules }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "%s-%s" $.Release.Name ($name | replace "_" "-") | trunc 52 | trimSuffix "-" }}
+  labels:
+    {{- include "ahanroba.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: job
+    resana.ai/job: {{ $name }}
+spec:
+  schedule: {{ $schedule | quote }}
+  timeZone: {{ $.Values.jobs.timeZone }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: {{ $.Values.jobs.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "ahanroba.selectorLabels" $ | nindent 12 }}
+            app.kubernetes.io/component: job
+            resana.ai/job: {{ $name }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ $.Release.Name }}
+          automountServiceAccountToken: false
+          securityContext:
+            {{- include "ahanroba.podSecurity" $ | nindent 12 }}
+          containers:
+            - name: job
+              image: {{ include "ahanroba.image" (list $ "api") | quote }}
+              args: ["job", {{ $name | quote }}]
+              envFrom:
+                - configMapRef:
+                    name: {{ $.Release.Name }}-config
+                - secretRef:
+                    name: {{ include "ahanroba.secretName" $ }}
+              resources:
+                {{- toYaml $.Values.jobs.resources | nindent 16 }}
+              securityContext:
+                {{- include "ahanroba.containerSecurity" $ | nindent 16 }}
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+{{- end }}
+{{- end }}
