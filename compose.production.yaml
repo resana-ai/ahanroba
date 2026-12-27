@@ -1,0 +1,212 @@
+# Standalone production file. See docs/configuration.md for the two Core identities.
+name: ahanroba
+x-api: &api-env
+  AHANROBA_ENV: prod
+  AHANROBA_PUBLIC_URL: ${AHANROBA_WEB_URL:?required}
+  AHANROBA_SENDING_DOMAIN: ${AHANROBA_SENDING_DOMAIN:-}
+  AHANROBA_OUTREACH_ENABLED: ${AHANROBA_OUTREACH_ENABLED:-false}
+  AHANROBA_OIDC_ISSUER: ${AHANROBA_CORE_PUBLIC_URL:?required}
+  AHANROBA_OIDC_JWKS_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/jwks
+  AHANROBA_PLATFORM_API_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/platform/v1
+  AHANROBA_PLATFORM_TOKEN_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/token
+  AHANROBA_PLATFORM_CLIENT_SECRET: ${AHANROBA_PLATFORM_CLIENT_SECRET:?required}
+  AHANROBA_ECOSYSTEM_ISSUER: ${CORE_PUBLIC_URL:-}
+  AHANROBA_ECOSYSTEM_TOKEN_URL: ${CORE_INTERNAL_URL:+${CORE_INTERNAL_URL:-}/oauth/token}
+  AHANROBA_ECOSYSTEM_CLIENT_SECRET: ${CORE_CLIENT_SECRET_AHANROBA_API:-}
+  AHANROBA_ECOSYSTEM_MCP_URL: ${CORE_INTERNAL_URL:+http://ahanroba-api:8000}
+  AHANROBA_KADR_API_URL: ${KADR_API_URL:-}
+  AHANROBA_MCP_ALLOWED_HOSTS: '["ahanroba-api:8000"]'
+  AHANROBA_DATABASE_URL: ${AHANROBA_DATABASE_URL:?required}
+  AHANROBA_REDIS_URL: ${AHANROBA_REDIS_URL:?required}
+  AHANROBA_KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+  AHANROBA_SEARCH_URL: http://ahanroba-search:8001
+  AHANROBA_CONTACT_MASTER_KEY: ${AHANROBA_CONTACT_MASTER_KEY:?required}
+  AHANROBA_CONTACT_HASH_KEY: ${AHANROBA_CONTACT_HASH_KEY:?required}
+  AHANROBA_S3_ENDPOINT: ${AHANROBA_S3_ENDPOINT:?required}
+  AHANROBA_S3_PUBLIC_ENDPOINT: ${AHANROBA_S3_PUBLIC_ENDPOINT:-}
+  AHANROBA_S3_BUCKET: ${AHANROBA_S3_BUCKET:?required}
+  AHANROBA_S3_ACCESS_KEY: ${AHANROBA_S3_ACCESS_KEY:?required}
+  AHANROBA_S3_SECRET_KEY: ${AHANROBA_S3_SECRET_KEY:?required}
+x-search: &search-env
+  AHANROBA_SEARCH_ENV: prod
+  AHANROBA_SEARCH_OPENSEARCH_URL: ${AHANROBA_SEARCH_OPENSEARCH_URL:?required}
+  AHANROBA_SEARCH_OPENSEARCH_USERNAME: ${AHANROBA_SEARCH_OPENSEARCH_USERNAME:-}
+  AHANROBA_SEARCH_OPENSEARCH_PASSWORD: ${AHANROBA_SEARCH_OPENSEARCH_PASSWORD:-}
+  AHANROBA_SEARCH_QDRANT_URL: ${AHANROBA_SEARCH_QDRANT_URL:?required}
+  AHANROBA_SEARCH_QDRANT_API_KEY: ${AHANROBA_SEARCH_QDRANT_API_KEY:-}
+  AHANROBA_SEARCH_REDIS_URL: ${AHANROBA_SEARCH_REDIS_URL:?required}
+  AHANROBA_SEARCH_KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+  AHANROBA_SEARCH_API_INTERNAL_URL: http://ahanroba-api:8000
+  AHANROBA_SEARCH_OIDC_ISSUER: ${AHANROBA_CORE_PUBLIC_URL:?required}
+  AHANROBA_SEARCH_OIDC_JWKS_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/jwks
+  AHANROBA_SEARCH_PLATFORM_API_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/platform/v1
+  AHANROBA_SEARCH_PLATFORM_TOKEN_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/token
+  AHANROBA_SEARCH_CLIENT_SECRET: ${AHANROBA_SEARCH_CLIENT_SECRET:?required}
+x-agent: &agent-env
+  AHANROBA_AGENT_ENV: prod
+  AHANROBA_AGENT_DATABASE_URL: ${AHANROBA_AGENT_DATABASE_URL:?required}
+  AHANROBA_AGENT_KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+  AHANROBA_AGENT_API_INTERNAL_URL: http://ahanroba-api:8000
+  AHANROBA_AGENT_SEARCH_INTERNAL_URL: http://ahanroba-search:8001
+  AHANROBA_AGENT_PLATFORM_API_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/platform/v1
+  AHANROBA_AGENT_PLATFORM_TOKEN_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/token
+  AHANROBA_AGENT_CLIENT_SECRET: ${AHANROBA_AGENT_CLIENT_SECRET:?required}
+
+services:
+  ahanroba-api-migrate:
+    networks: [products]
+    build: &api-build
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: api }
+    command: ["migrate"]
+    environment:
+      <<: *api-env
+      AHANROBA_DATABASE_URL: ${AHANROBA_MIGRATION_DATABASE_URL:?required}
+
+  ahanroba-api:
+    networks:
+      products:
+        aliases: [ahanroba-api]
+    build: *api-build
+    command: ["serve"]
+    environment: *api-env
+    restart: unless-stopped
+    expose: ["8000"]
+    depends_on:
+      ahanroba-api-migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request as u; u.urlopen('http://localhost:8000/readyz', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  ahanroba-worker:
+    networks: [products]
+    build: *api-build
+    command: ["worker"]
+    environment:
+      <<: *api-env
+      # Leave off when dedicated CronJobs execute the scheduled work.
+      AHANROBA_DEV_SCHEDULER: ${AHANROBA_WORKER_SCHEDULER:-false}
+    restart: unless-stopped
+    depends_on:
+      ahanroba-api: { condition: service_healthy }
+
+  ahanroba-search:
+    networks:
+      products:
+        aliases: [ahanroba-search]
+    build: &search-build
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: search }
+    command: ["serve"]
+    environment: *search-env
+    restart: unless-stopped
+    expose: ["8001"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request as u; u.urlopen('http://localhost:8001/readyz', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  ahanroba-search-worker:
+    networks: [products]
+    build: *search-build
+    command: ["worker"]
+    environment: *search-env
+    restart: unless-stopped
+    depends_on:
+      ahanroba-search: { condition: service_healthy }
+      ahanroba-api: { condition: service_healthy }
+
+  ahanroba-import:
+    networks: [products]
+    build:
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: import }
+    command: []
+    restart: unless-stopped
+    environment:
+      AHANROBA_IMPORT_ENV: prod
+      AHANROBA_IMPORT_KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+      AHANROBA_IMPORT_API_INTERNAL_URL: http://ahanroba-api:8000
+      AHANROBA_IMPORT_PLATFORM_API_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/platform/v1
+      AHANROBA_IMPORT_PLATFORM_TOKEN_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}/oauth/token
+      AHANROBA_IMPORT_CLIENT_SECRET: ${AHANROBA_IMPORT_CLIENT_SECRET:?required}
+      AHANROBA_IMPORT_CONTACT_HASH_KEY: ${AHANROBA_CONTACT_HASH_KEY:?required}
+      AHANROBA_IMPORT_S3_ENDPOINT: ${AHANROBA_S3_ENDPOINT:?required}
+      AHANROBA_IMPORT_S3_BUCKET: ${AHANROBA_S3_BUCKET:?required}
+      AHANROBA_IMPORT_S3_ACCESS_KEY: ${AHANROBA_S3_ACCESS_KEY:?required}
+      AHANROBA_IMPORT_S3_SECRET_KEY: ${AHANROBA_S3_SECRET_KEY:?required}
+    depends_on:
+      ahanroba-api: { condition: service_healthy }
+
+  ahanroba-agent-migrate:
+    networks: [products]
+    build: &agent-build
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: agent }
+    command: ["migrate"]
+    environment:
+      <<: *agent-env
+      AHANROBA_AGENT_DATABASE_URL: ${AHANROBA_MIGRATION_DATABASE_URL:?required}
+    depends_on:
+      ahanroba-api-migrate: { condition: service_completed_successfully }
+
+  ahanroba-agent:
+    networks: [products]
+    build: *agent-build
+    command: ["worker"]
+    environment: *agent-env
+    restart: unless-stopped
+    depends_on:
+      ahanroba-agent-migrate: { condition: service_completed_successfully }
+      ahanroba-api: { condition: service_healthy }
+      ahanroba-search: { condition: service_healthy }
+
+  ahanroba-web:
+    networks: [products]
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web }
+    environment:
+      API_INTERNAL_URL: http://ahanroba-api:8000
+      RESANA_WORKFLOWS_URL: ${RESANA_WORKFLOWS_URL:-${CORE_PUBLIC_URL:-}/copilot}
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${AHANROBA_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: ${AHANROBA_CORE_PUBLIC_URL:?required}
+      OIDC_INTERNAL_URL: ${AHANROBA_CORE_INTERNAL_URL:?required}
+      OIDC_CLIENT_ID: ahanroba-web
+      PUBLIC_URL: ${AHANROBA_WEB_URL:?required}
+      STORAGE_PUBLIC_URL: ${AHANROBA_S3_PUBLIC_ENDPOINT:-}
+      RESANA_HIRE_CORE_URL: ${CORE_PUBLIC_URL:-}
+      COOKIE_SECURE: "true"
+    restart: unless-stopped
+    expose: ["3000"]
+    depends_on:
+      ahanroba-api: { condition: service_healthy }
+
+networks:
+  # Coolify reads this name before variable expansion. Override with a second Compose file.
+  products:
+    external: true
+    name: resana-production
