@@ -1,0 +1,42 @@
+name: Bug · گزارش اشکال
+description: Something does not work as described · چیزی طبق انتظار کار نمی‌کند
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened · چه اتفاقی افتاد
+      description: Steps, expected result and actual result · مراحل، نتیجه‌ی مورد انتظار و نتیجه‌ی واقعی
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area · بخش
+      options:
+        [
+          talent bank,
+          import,
+          search,
+          pools,
+          campaigns,
+          inbox,
+          missions,
+          compliance,
+          settings,
+          public preferences,
+          MCP,
+        ]
+    validations:
+      required: true
+  - type: input
+    id: trace
+    attributes:
+      label: trace_id from the error · شناسه‌ی trace از پیام خطا
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy · حریم خصوصی
+      options:
+        - label: I removed personal data of candidates from this report · داده‌ی شخصی افراد را از این گزارش حذف کرده‌ام
+          required: true
