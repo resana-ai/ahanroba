@@ -1,0 +1,6 @@
+{
+  "chart": "ahanroba",
+  "images": ["api", "search", "import", "agent", "web", "core"],
+  "openapi": "contracts/openapi/ahanroba-api.json",
+  "use_repository_name": true
+}
