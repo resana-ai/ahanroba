@@ -1,0 +1,20 @@
+name: Feature · پیشنهاد قابلیت
+description: A change to what Ahanroba does · تغییری در کاری که آهنربا انجام می‌دهد
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem · مسئله
+      description: Who needs this and what do they do today · چه کسی به این نیاز دارد و امروز چه می‌کند
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal · پیشنهاد
+  - type: textarea
+    id: compliance
+    attributes:
+      label: Provenance, consent and sensitive data · منشأ، رضایت و داده‌ی حساس
+      description: How does this keep the rules of the product spec · این تغییر قواعد سند محصول را چطور رعایت می‌کند
