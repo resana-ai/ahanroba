@@ -1,0 +1,22 @@
+{
+  "apps/web/public/reference/mark.svg": "c14296566ccbb98069b086d3c9c0221c25dca4b36d1d1fef0d54e677e92a28d3",
+  "docs/guide/badges/agents.svg": "92ae001a20ec0895e0eeb6c0bb045587182b91148108f7da66b7b1f51f723e4a",
+  "docs/guide/badges/features.svg": "39d19abb593e191b756fb3658b145666f0db8f0f070567b7027bcae9c2a07c41",
+  "docs/guide/badges/interfaces.svg": "9af404701ecd8ed03aad2498f2a1671837f290a7ea3475347b3dcfd0d65bc2e1",
+  "docs/guide/badges/kubernetes.svg": "a9fe56f40654b85bb8028f23521a7e9c4f50f1d8c9e8a77cbe44b956a6ba85ee",
+  "docs/guide/figures/ai.svg": "bb1d9cbef08c36de00c2bdeb748104b6c8df4339894c9f37bd275702ee114912",
+  "docs/guide/figures/guide-search-and-save.svg": "fd13248dbb78ef3c0301dff9c7f6d1e44e0c74ad1f453d964bee67757be19c03",
+  "docs/guide/figures/infrastructure.svg": "772bb41ff4cdfceafa2da724e4f0b1fe69d277f95122455d6616c7bf6e2e6d14",
+  "docs/guide/figures/kubernetes.svg": "cd47d4bb18b14f33a8b672d95f164fdfabdc8aec03a6f013d637dce1dc7b2404",
+  "docs/images/assistant-guide.png": "bb6370bff910eb7db0197e0e4eb50fa6a473b79537c132c4ac17214097fd6ddd",
+  "docs/images/journey.gif": "469e70b5dcb46809e21608c827729cff849ac1a65b4f69ecb1d3cf322b8aadc8",
+  "docs/images/journey.png": "4d191d68d50c87b0a530a584367323d44f63bcf3b9cf8bc12c28f85d9bd05bfb",
+  "docs/images/manual-dark.png": "cca3e7aa0380f71cc4cc01cc6004bfcb5514e7ce88d28ec34347c3a873787309",
+  "docs/images/resana-dark.png": "8e2057322aed33e3dbc6c0a085cabb1e70b8385f45248ad1f0ecb3b02c43aeea",
+  "docs/images/system-design.png": "7cddb6c850f14b1d82c943bdc2ae77a22cb6ba1cddca9d0863382bbe83b9e9ee",
+  "docs/images/system-design.svg": "9d51fa4ec3e8273b375356c7716f4425bc7191661e6251d6489c5e54e2d55b42",
+  "docs/images/workspace.png": "9eebb20855973faf27f7399a96b04221c54fa19e10eced39ce8863ae2fd9b63c",
+  "ecosystem/docs/media/core-assistant-en.png": "37f2ec851fed613043ad17919e7ef31f6ded5ed93c542beaf27983ac92aaccaf",
+  "ecosystem/docs/media/core-workspace-en.png": "4df358d8d8abad749ecc5bce0e3315e6ed79bc6ea05148c2b1c523479771fcb3",
+  "ecosystem/docs/media/hero.svg": "0e7dc8766510722d20260192ece83e0d5afc84639493190cb4eca94eeb6f15e9"
+}
