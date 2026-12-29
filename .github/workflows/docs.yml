@@ -1,0 +1,86 @@
+name: docs
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README*.md"
+      - "DEVELOPMENT.md"
+      - "apps/web/e2e/demo.spec.ts"
+      - "scripts/config_docs.py"
+      - "apps/*/src/*/settings.py"
+      - "platform/core/src/resana_core/settings.py"
+      - "apps/web/src/lib/env.ts"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+      - run: sudo apt-get update && sudo apt-get install --yes graphviz
+      - run: uv sync --locked --all-packages --group docs
+      - name: Diagrams must render
+        run: uv run --group docs python docs/diagrams/render.py
+      - name: Configuration reference matches the code
+        run: uv run python scripts/config_docs.py --check
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --offline --include-fragments
+            README.md DEVELOPMENT.md "docs/**/*.md"
+
+  media:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install --yes graphviz ffmpeg
+      - run: uv sync --locked --all-packages --group docs
+      - name: Render diagrams
+        run: make diagrams
+      - run: pnpm install --frozen-lockfile
+      - name: Make room for the product's images
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: Start the product and seed fictional demo data
+        run: |
+          uv run python scripts/dev_env.py
+          docker compose build
+          docker builder prune --all --force
+          docker compose up --detach --wait
+          make seed-demo
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Screenshots, social preview, demo videos, GIF and MP4
+        run: make media
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: docs/media-${{ github.event.release.tag_name || github.run_id }}
+          title: "docs: refresh screenshots, GIFs and diagrams"
+          commit-message: "docs: refresh screenshots, GIFs and diagrams"
+          add-paths: docs/media
+          labels: auto-merge
