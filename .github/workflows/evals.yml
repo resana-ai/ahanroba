@@ -1,0 +1,37 @@
+name: evals
+on:
+  pull_request:
+    paths:
+      - prompts/**
+      - platform/core/src/resana_core/ai/**
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prompts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      AHANROBA_EVAL_REPORTS: ${{ github.workspace }}/eval-reports
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked --all-packages
+      - if: env.OPENROUTER_API_KEY == ''
+        run: echo "::warning title=No AI model::Prompt evaluations need a live model and were not run. Set the OPENROUTER_API_KEY repository secret to run them."
+      - name: Golden-set evaluation against free models through Resana Core
+        if: env.OPENROUTER_API_KEY != ''
+        run: uv run pytest prompts/ahanroba/evals -m eval
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-reports
+          path: eval-reports
+          if-no-files-found: ignore
