@@ -60,10 +60,26 @@ Find people with customer support experience. Save the filters, inspect duplicat
 | 2 | [Organize a shortlist](docs/guide/en/features.md#topic-talent-pools) | Compare the pool count with the shortlist and check who can view it. |
 | 3 | [Review a campaign for release](docs/guide/en/features.md#topic-campaign-approval) | Read the exact message and audience. Send it back for changes if either is wrong. |
 
+**[Search the talent bank by name, skill or job title and check who can be contacted.](docs/guide/en/features.md)**
+
+![Search the talent bank by name, skill or job title and check who can be contacted.](docs/images/workflow.png)
+
 > [!TIP]
 > **The approved audience excludes suppressed contacts.** Recheck exclusions against the final campaign audience. Review the contact source, delivery window and sender account. Keep the campaign paused if the subscription has expired or a recipient has opted out.
 
 Check both an active subscription and funded seats. Agency requires at least three seats. A seat change adjusts the remaining term by seat-days. Plan allowances belong to the workspace. Without a current subscription, Core returns zero entitlements.
+
+**[Review a designer’s skills, pool membership and résumé source.](docs/guide/en/features.md)**
+
+![Review a designer’s skills, pool membership and résumé source.](docs/images/detail.png)
+
+### Start from the right shortlist
+
+A search finds people across the talent bank. Open a pool when you want a list you can return to with teammates. Check contact permission on each profile before drafting an introduction.
+
+**[Compare six talent pools and open a shortlist by role.](docs/guide/en/features.md)**
+
+![Compare six talent pools and open a shortlist by role.](docs/images/page.png)
 
 ## AI agents and human review
 
@@ -105,6 +121,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A person can appear in more than one pool. Check exclusions again before delivery so a merged profile cannot bring an opted-out contact back into the audience.
+
+**[Check who owns the next follow-up, which candidate it concerns and when it is due.](docs/guide/en/features.md)**
+
+![Check who owns the next follow-up, which candidate it concerns and when it is due.](docs/images/context.png)
 
 ## System design
 
@@ -253,6 +273,8 @@ The sample chart renders **60 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/ahanroba/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Ahanroba, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
