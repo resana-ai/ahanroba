@@ -243,11 +243,14 @@ export function TalentPage() {
           </div>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="h-11 shrink-0">
+              <Button
+                variant="outline"
+                className="h-11 shrink-0 max-sm:relative max-sm:w-11 max-sm:px-0"
+              >
                 <SlidersHorizontal aria-hidden />
-                {tc("filters")}
+                <span className="max-sm:sr-only">{tc("filters")}</span>
                 {active.length ? (
-                  <span className="bg-flow rtl:bg-flow-rtl num min-w-5 rounded-full px-1.5 text-xs leading-5 text-white">
+                  <span className="bg-flow rtl:bg-flow-rtl num min-w-5 rounded-full px-1.5 text-xs leading-5 text-white max-sm:absolute max-sm:-end-1 max-sm:-top-1">
                     {f.n(active.length)}
                   </span>
                 ) : null}

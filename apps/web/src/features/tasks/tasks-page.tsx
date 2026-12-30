@@ -243,7 +243,12 @@ export function TasksPage() {
         }
       />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Segmented aria-label={t("title")} value={view} onValueChange={(v) => setView(v as View)}>
+        <Segmented
+          aria-label={t("title")}
+          value={view}
+          onValueChange={(v) => setView(v as View)}
+          className="max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:[&_button]:h-11 max-sm:[&_button]:justify-center"
+        >
           <SegmentedItem value="open">
             <Hourglass aria-hidden className="me-2 inline-block size-4 shrink-0 align-[-0.15em]" />
             {t("views.open")}
