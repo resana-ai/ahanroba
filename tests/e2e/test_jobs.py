@@ -112,14 +112,18 @@ def test_task_due_and_not_now_reminders(stack: Stack) -> None:
         },
     )
     assert run_job(stack, "task_due_reminders")["reminded"] >= 1
-    mine = [n for n in notifications(recruiter, "task_due") if tag in n["title"]]
+    mine = notifications(recruiter, "task_due")
     assert len(mine) == 1
-    assert mine[0]["title"] == f"Overdue: Follow-up call {tag}"
-    assert mine[0]["link"] == f"/talent/{talent}"
-    persian = [n for n in notifications(recruiter.speaking("fa"), "task_due") if tag in n["title"]]
-    assert [n["title"] for n in persian] == [f"گذشته: Follow-up call {tag}"]
+    assert mine[0]["title"] == "A follow-up is overdue"
+    assert mine[0]["link"] == "/tasks"
+    persian = notifications(recruiter.speaking("fa"), "task_due")
+    assert [n["title"] for n in persian] == ["زمان پیگیری گذشته است"]
+    for notice in mine + persian:
+        assert notice["link"] == "/tasks"
+        assert talent not in str(notice)
+        assert f"Follow-up call {tag}" not in str(notice)
     run_job(stack, "task_due_reminders")
-    assert len([n for n in notifications(recruiter, "task_due") if tag in n["title"]]) == 1
+    assert [n["id"] for n in notifications(recruiter, "task_due")] == [mine[0]["id"]]
 
     moved = recruiter.api.patch(
         f"/v1/tasks/{later['id']}",
@@ -127,12 +131,10 @@ def test_task_due_and_not_now_reminders(stack: Stack) -> None:
     )
     assert moved.status_code == 200, moved.text
     run_job(stack, "task_due_reminders")
-    titles = {n["title"] for n in notifications(recruiter, "task_due") if tag in n["title"]}
-    assert titles == {f"Overdue: Follow-up call {tag}", f"Due soon: Next week's meeting {tag}"}
-    persian_titles = {
-        n["title"] for n in notifications(recruiter.speaking("fa"), "task_due") if tag in n["title"]
-    }
-    assert persian_titles == {f"گذشته: Follow-up call {tag}", f"نزدیک: Next week's meeting {tag}"}
+    titles = {n["title"] for n in notifications(recruiter, "task_due")}
+    assert titles == {"A follow-up is overdue", f"Due soon: Next week's meeting {tag}"}
+    persian_titles = {n["title"] for n in notifications(recruiter.speaking("fa"), "task_due")}
+    assert persian_titles == {"زمان پیگیری گذشته است", f"نزدیک: Next week's meeting {tag}"}
     done = recruiter.api.patch(f"/v1/tasks/{overdue['id']}", json={"status": "done"})
     assert done.status_code == 200
 

@@ -456,6 +456,13 @@ async def test_every_tool_reaches_its_route_with_valid_values(
 
         tools = (await rpc("agent", "tools/list", {}))["tools"]
         assert {t["name"] for t in tools} == set(CATALOG)
+        assert len(tools) == 68
+        for entry in tools:
+            action, scope = CATALOG[entry["name"]]
+            assert scope.startswith("ahanroba.")
+            assert entry["annotations"]["readOnlyHint"] is (action == "read")
+            assert entry["annotations"]["openWorldHint"] is (action == "outward")
+            assert len(entry["description"]) > 40, entry["name"]
         assert set(ACTIONS) <= set(CATALOG)
         failed: dict[str, str] = {}
         for number, tool in enumerate(tools):

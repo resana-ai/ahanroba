@@ -82,7 +82,13 @@ async def test_a_notification_carries_the_key_core_requires() -> None:
 
 
 @pytest.mark.parametrize(
-    "event", ["core.member.added", "core.member.removed", "core.member.role_changed"]
+    "event",
+    [
+        "core.org.membership_changed",
+        "core.member.added",
+        "core.member.removed",
+        "core.member.role_changed",
+    ],
 )
 async def test_a_membership_change_ends_the_cached_role_at_once(event: str) -> None:
     service = services(200)
@@ -91,3 +97,75 @@ async def test_a_membership_change_ends_the_cached_role_at_once(event: str) -> N
     handler = consumers.HANDLERS[event]
     await handler(service, None, "org_1", {"org_id": "org_1", "user_id": "usr_1"})  # type: ignore[arg-type]
     assert set(service.redis.items) == {"authz:usr_2:org_1"}
+
+
+@pytest.mark.parametrize(
+    ("selected", "expected"),
+    [
+        (None, ["in_app", "email"]),
+        (["in_app"], ["in_app"]),
+        (["email"], ["email"]),
+        (["push"], []),
+        ([], []),
+    ],
+)
+async def test_bundled_approval_respects_choices_and_current_membership(
+    monkeypatch: pytest.MonkeyPatch,
+    selected: list[str] | None,
+    expected: list[str],
+) -> None:
+    from ahanroba_api.domain.org_settings import UserSettings
+
+    service = services(200)
+    delivered: list[dict[str, Any]] = []
+
+    async def members(org: str) -> list[dict[str, str]]:
+        assert org == "org_1"
+        return [
+            {"user_id": "owner", "role": "owner"},
+            {"user_id": "viewer", "role": "viewer"},
+            {"user_id": "inactive", "role": "admin", "status": "inactive"},
+        ]
+
+    async def preferences(session: Any, tenant: str, user: str) -> tuple[UserSettings, int]:
+        assert tenant == "org_1"
+        assert user == "owner"
+        settings = UserSettings()
+        if selected is not None:
+            settings = UserSettings.model_validate(
+                {"notifications": {"campaign_pending_approval": selected}}
+            )
+        return settings, 1
+
+    async def notify(payload: dict[str, Any], *, org_id: str, key: str) -> None:
+        assert org_id == "org_1"
+        assert key == "ntf_1:owner"
+        delivered.append(payload)
+
+    monkeypatch.setattr(consumers, "user_settings", preferences)
+    service.platform = SimpleNamespace(org_members=members, notify=notify)
+    handler = consumers.HANDLERS["ahanroba.notification.requested"]
+    request: dict[str, Any] = {
+        "notification_id": "ntf_1",
+        "user_ids": ["owner", "viewer", "inactive", "former"],
+        "kind": "campaign_pending_approval",
+        "message": {
+            "key": "campaign_pending_approval",
+            "params": {"name": "Engineering", "included": 1, "excluded": 0},
+        },
+        "link": "/approvals",
+    }
+    await handler(service, None, "org_1", {**request, "link": "/other"})  # type: ignore[arg-type]
+    assert not delivered
+    await handler(service, None, "org_1", request)  # type: ignore[arg-type]
+    assert len(delivered) == int(bool(expected))
+    if expected:
+        assert delivered[0]["channels"] == expected
+        assert delivered[0]["user_ids"] == ["owner"]
+        assert delivered[0]["title"] == "Campaign “Engineering” is waiting for your approval"
+
+    delivered.clear()
+    service.settings.shared_core_url = "https://core.example"
+    await handler(service, None, "org_1", {**request, "user_ids": ["owner"]})  # type: ignore[arg-type]
+    assert delivered[0]["topic"] == "approval_requested"
+    assert "channels" not in delivered[0]

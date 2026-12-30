@@ -1,6 +1,7 @@
 """Core's data requests name a person by the contacts they proved are theirs. Every company that
 keeps the person answers together: an access request returns the records, a deletion erases them."""
 
+import json
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
@@ -12,7 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from ahanroba_api.events.consumers import handle
 from ahanroba_api.events.outbox import ANSWERS, answers_once
 from ahanroba_api.models import OutboxEvent, TalentRecord
-from ahanroba_common.events import CloudEvent
+from ahanroba_common.crypto import contact_hash
+from ahanroba_common.events import SOURCE_CORE, CloudEvent, make_event
 from ahanroba_common.ids import new_id
 from ahanroba_common.platform import CoreUnavailable
 
@@ -88,6 +90,111 @@ async def test_nobody_else_is_touched(sessions: async_sessionmaker[AsyncSession]
     )
     assert core.answers[0][1]["summary"]["matched"] == 0
     assert len(await rows(sessions, "org_dsr_3", TalentRecord)) == 1
+
+
+def bundled(service: Any, operation: str) -> CloudEvent:
+    receipt = new_id("dsr")
+    subject = contact_hash(service.hash_key, "email", "sara.rezaei@candidate.test")
+    return make_event(
+        "core.dsr.requested",
+        {
+            "kind": operation,
+            "dsr_id": receipt,
+            "contact_hashes": [subject],
+            "resana_user_id": None,
+            "profile_id": None,
+        },
+        source=SOURCE_CORE,
+        subject=receipt,
+    )
+
+
+async def test_bundled_request_is_checked_before_erasing(
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    core = Core()
+    service = services(sessions, core)
+    tenant = "org_bundled"
+    await sent(sessions, tenant, FakeKadr())
+    event = bundled(service, "delete")
+    with pytest.raises(ValueError, match="shared connection"):
+        await handle(service, "core.dsr", event)
+    service.settings = service.settings.model_copy(
+        update={"ecosystem_token_url": None, "kadr_api_url": None}
+    )
+    with pytest.raises(ValueError, match="Invalid bundled"):
+        await handle(service, "core.user", event)
+    for change in [
+        {"source": "other"},
+        {"tenantid": tenant},
+        {"subject": new_id("dsr")},
+        {"subject": "bad/id", "data": {**event.data, "dsr_id": "bad/id"}},
+        {"data": {**event.data, "kind": "unknown"}},
+        {"data": {**event.data, "subject": SUBJECT}},
+        {"data": {**event.data, "org_id": tenant}},
+        {"data": {**event.data, "contact_hashes": ["invalid"]}},
+        {"data": {**event.data, "contact_hashes": event.data["contact_hashes"] * 2}},
+    ]:
+        with pytest.raises(ValueError, match="Invalid bundled"):
+            await handle(service, "core.dsr", event.model_copy(update=change))
+    for targets in ([], ["moaref"]):
+        elsewhere = event.model_copy(
+            update={"id": new_id("evt"), "data": {**event.data, "products": targets}}
+        )
+        assert await handle(service, "core.dsr", elsewhere)
+    assert len(await rows(sessions, tenant, TalentRecord)) == 1
+    assert core.answers == []
+    assert await handle(service, "core.dsr", event)
+    assert not await handle(service, "core.dsr", event)
+    assert await rows(sessions, tenant, TalentRecord) == []
+    assert await answers_once(service)
+    assert len(core.answers) == 1
+    receipt, result = core.answers[0]
+    assert receipt == event.subject
+    assert result["matched"] == result["summary"]["matched"] >= 1
+    assert "data" not in result["summary"]
+    assert "url" not in result
+
+
+async def test_bundled_export_uses_one_expiring_link_without_inline_personal_data(
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    core = Core()
+    service = services(sessions, core)
+    service.settings = service.settings.model_copy(
+        update={"ecosystem_token_url": None, "kadr_api_url": None}
+    )
+    files: dict[str, bytes] = {}
+
+    async def put(key: str, contents: bytes, content_type: str) -> None:
+        assert content_type == "application/json"
+        files[key] = contents
+
+    event = bundled(service, "export")
+
+    def link(key: str, *, expires: int, filename: str) -> str:
+        assert key in files
+        assert key.startswith(f"dsr/{event.subject}/")
+        assert expires == 259200
+        assert filename == f"{event.subject}.json"
+        return "https://files.example/export"
+
+    service.storage = SimpleNamespace(put=put, require_public=lambda: None, presign_get=link)
+    tenants = {"org_copy_1", "org_copy_2"}
+    for tenant in tenants:
+        await sent(sessions, tenant, FakeKadr())
+    assert await handle(service, "core.dsr", event)
+    assert await answers_once(service)
+    assert len(files) == len(core.answers) == 1
+    answer = core.answers[0][1]
+    assert answer["matched"] >= 2
+    assert answer["url"] == "https://files.example/export"
+    assert "candidate.test" not in str(answer)
+    assert "data" not in answer["summary"]
+    payload = json.loads(next(iter(files.values())))
+    assert tenants <= {bundle["tenant"] for bundle in payload}
+    for tenant in tenants:
+        assert len(await rows(sessions, tenant, TalentRecord)) == 1
 
 
 async def test_an_answer_waits_until_core_is_back(

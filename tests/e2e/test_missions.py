@@ -204,7 +204,7 @@ def test_a_mission_runs_as_a_core_agent_run_that_cancelling_ends(stack: Stack) -
             "title": "Site reliability engineer",
             "brief": "An SRE in Tehran who has run Kubernetes and PostgreSQL in production.",
             "must_have": ["Kubernetes"],
-            "target_count": 5,
+            "target_count": 10,
             "sources": ["own"],
         },
     )

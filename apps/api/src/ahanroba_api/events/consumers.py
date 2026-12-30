@@ -21,6 +21,7 @@ from ahanroba_api.domain.enums import (
 from ahanroba_api.domain.org_settings import topic_of
 from ahanroba_api.domain.texts import notification_text
 from ahanroba_api.events.outbox import ANSWERS
+from ahanroba_api.events.privacy_request import bundled_request, includes_ahanroba
 from ahanroba_api.events.privacy_request import request_id as privacy_request_id
 from ahanroba_api.models import (
     ContactPoint,
@@ -83,6 +84,11 @@ async def _scope(session: AsyncSession, tenant_id: str | None) -> None:
         await set_tenant(session, None)
 
 
+def _bundled_platform(services: Services) -> bool:
+    settings = services.settings
+    return not (settings.shared_core_url or settings.ecosystem_mcp_url or settings.kadr_api_url)
+
+
 async def handle(
     services: Services, topic: str, event: CloudEvent, consumer: str = CONSUMER
 ) -> bool:
@@ -95,7 +101,15 @@ async def handle(
         handler = HANDLERS.get(event.type)
         if handler is None:
             return True
-        await handler(services, session, tenant, event.data)
+        if handler is _dsr and "contact_hashes" in event.data and includes_ahanroba(event.data):
+            if not _bundled_platform(services):
+                raise ValueError("Bundled data request on a shared connection")
+            receipt, digest = bundled_request(topic, event)
+            await _answer_dsr(
+                services, session, receipt, [digest], event.data["kind"], bundled=True
+            )
+        else:
+            await handler(services, session, tenant, event.data)
         log.info("event_handled", type=event.type, event_id=event.id)
         return True
 
@@ -334,6 +348,18 @@ async def _dsr(
         for raw in subject.get(field) or []
         if (value := normalize_contact(kind, str(raw)))
     ]
+    await _answer_dsr(services, session, dsr_id, hashes, data["kind"], bundled=False)
+
+
+async def _answer_dsr(
+    services: Services,
+    session: AsyncSession,
+    dsr_id: str,
+    hashes: list[str],
+    operation: str,
+    *,
+    bundled: bool,
+) -> None:
     rows = (
         await session.execute(
             select(ContactPoint.tenant_id, ContactPoint.talent_id).where(
@@ -344,7 +370,7 @@ async def _dsr(
     by_tenant: dict[str, set[str]] = {}
     for t, tid in rows:
         by_tenant.setdefault(t, set()).add(tid)
-    kind = DsrKind.DELETE if data.get("kind") == "delete" else DsrKind.EXPORT
+    kind = DsrKind.DELETE if operation == "delete" else DsrKind.EXPORT
     summary: dict[str, Any] = {"companies": len(by_tenant), "matched": 0}
     exported = []
     for t, ids in by_tenant.items():
@@ -362,9 +388,21 @@ async def _dsr(
         summary["matched"] += len(ids)
         if "data" in result:
             exported.append(result["data"])
-    if kind == DsrKind.EXPORT:
+    payload: dict[str, Any] = {"status": "completed", "summary": summary}
+    if bundled:
+        payload["matched"] = summary["matched"]
+        if exported:
+            services.storage.require_public()
+            key = f"dsr/{dsr_id}/{new_id('exp')}.json"
+            await services.storage.put(
+                key, json.dumps(exported, ensure_ascii=False).encode(), "application/json"
+            )
+            payload["url"] = services.storage.presign_get(
+                key, expires=86400 * 3, filename=f"{dsr_id}.json"
+            )
+    elif kind == DsrKind.EXPORT:
         summary["data"] = exported
-    answer = json.dumps({"status": "completed", "summary": summary}, default=str)
+    answer = json.dumps(payload, default=str)
     session.add(
         OutboxEvent(
             id=new_id("evt"),
@@ -411,8 +449,30 @@ async def _deliver_notification(
     kind = str(data.get("kind") or "info")
     message = data.get("message")
     notification_id = str(data.get("notification_id") or new_id("ntf"))
+    eligible = None
+    if kind == "campaign_pending_approval" and _bundled_platform(services):
+        if (
+            not isinstance(message, dict)
+            or message.get("key") != kind
+            or data.get("link") != "/approvals"
+        ):
+            return
+        eligible = {
+            m["user_id"]
+            for m in await services.platform.org_members(tenant)
+            if m.get("role") in {"owner", "admin"} and m.get("status", "active") == "active"
+        }
     for uid in data.get("user_ids") or []:
+        if eligible is not None and uid not in eligible:
+            continue
         prefs, _ = await user_settings(session, tenant, str(uid))
+        delivery = {}
+        if eligible is not None:
+            selected = prefs.notifications.get("campaign_pending_approval", [])
+            channels = [name for name in ("in_app", "email") if name in selected]
+            if not channels:
+                continue
+            delivery["channels"] = channels
         title, body = (
             notification_text(message, prefs.locale)
             if isinstance(message, dict)
@@ -424,6 +484,7 @@ async def _deliver_notification(
                     "user_ids": [uid],
                     "org_id": tenant,
                     "kind": kind,
+                    **delivery,
                     **({"topic": topic} if (topic := topic_of(kind)) else {}),
                     "title": title,
                     "body": body,
@@ -448,6 +509,7 @@ HANDLERS = {
     "core.consent.granted": _consent_granted,
     "core.consent.revoked": _consent_revoked,
     "core.dsr.requested": _dsr,
+    "core.org.membership_changed": _membership,
     "core.member.added": _membership,
     "core.member.role_changed": _membership,
     "core.member.removed": _membership,

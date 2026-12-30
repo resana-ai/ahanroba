@@ -53,7 +53,7 @@ def test_mcp_tools_act_as_the_signed_in_user(stack: Stack) -> None:
     assert init["result"]["serverInfo"]["name"] == "ahanroba"
     tools = {t["name"]: t for t in rpc(stack, owner, "tools/list", {})["result"]["tools"]}
     assert set(tools) == set(CATALOG)
-    assert len(tools) == 30
+    assert len(tools) == 68
     for name, (tool_class, scope) in CATALOG.items():
         assert scope.startswith("ahanroba."), name
         assert tools[name]["annotations"]["readOnlyHint"] is (tool_class == "read"), name
