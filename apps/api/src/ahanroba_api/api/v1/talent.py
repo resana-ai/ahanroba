@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, Query, Response, status
+from fastapi import APIRouter, Query, Response, status
 from sqlalchemy import select
 
 from ahanroba_api.api.deps import (
@@ -18,6 +18,7 @@ from ahanroba_api.domain.roles import Action
 from ahanroba_api.http import AhanrobaRoute, IfMatch, etag_for
 from ahanroba_api.models import Contactability, Task
 from ahanroba_api.schemas.common import ContactabilityItem, Ok, TagCreate, TagOut, TalentSummary
+from ahanroba_api.schemas.queues import FollowUpSearchIn
 from ahanroba_api.schemas.talent import (
     BulkIn,
     BulkOut,
@@ -367,33 +368,29 @@ async def delete_view(view_id: str, ctx: Member) -> None:
 
 @router.post("/follow-ups/search")
 async def search_follow_ups(
-    ctx: TalentRead,
-    queue: Annotated[Literal["late", "today", "renew", "blocked"], Body()],
-    q: Annotated[str, Body(max_length=100)] = "",
-    cursor: Annotated[str | None, Body(max_length=512)] = None,
-    limit: Annotated[int, Body(strict=True, ge=1, le=100)] = 100,
+    ctx: TalentRead, body: FollowUpSearchIn
 ) -> Page[TaskOut] | Page[TalentSummary]:
     """A private query over the signed-in member's tasks or permitted profiles."""
     ctx.require(Action.VIEW_RECORDS)
-    if queue in {"late", "today"}:
+    if body.queue in {"late", "today"}:
         return await workspace.list_tasks(
             ctx,
             assignee="me",
             status="open",
-            due="overdue" if queue == "late" else "today",
-            q=q,
-            cursor=cursor,
-            limit=limit,
+            due="overdue" if body.queue == "late" else "today",
+            q=body.q,
+            cursor=body.cursor,
+            limit=body.limit,
         )
     return await talent_svc.list_records(
         ctx,
-        limit=limit,
-        cursor=cursor,
+        limit=body.limit,
+        cursor=body.cursor,
         status=None,
-        q=q,
+        q=body.q,
         tag_id=None,
         source=None,
-        contactable="blocked" if queue == "blocked" else "re_permission_only",
+        contactable="blocked" if body.queue == "blocked" else "re_permission_only",
         batch_id=None,
     )
 

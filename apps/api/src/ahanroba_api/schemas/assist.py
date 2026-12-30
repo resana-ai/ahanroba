@@ -1,8 +1,8 @@
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
-from ahanroba_api.schemas.common import Schema
+from ahanroba_api.schemas.common import Schema, StoredText
 
 Task = Literal["summarize", "classify", "suggest", "explain", "draft"]
 Tone = Literal["neutral", "good", "warn", "risk"]
@@ -15,8 +15,10 @@ IGNORED = (
 
 
 class AssistLabelIn(Schema):
-    value: str = Field(min_length=1, max_length=40)
-    description: str = Field(default="", max_length=200)
+    model_config = ConfigDict(extra="forbid")
+
+    value: StoredText = Field(min_length=1, max_length=40)
+    description: StoredText = Field(default="", max_length=200)
 
 
 Labels = Annotated[
@@ -73,12 +75,16 @@ class AssistOut(Schema):
 
 
 class SortItemIn(Schema):
-    id: str = Field(min_length=1, max_length=64)
-    text: str = Field(min_length=1, max_length=2000)
+    model_config = ConfigDict(extra="forbid")
+
+    id: StoredText = Field(min_length=1, max_length=64)
+    text: StoredText = Field(min_length=1, max_length=2000)
 
 
 class SortIn(Schema):
-    product: str | None = Field(default=None, max_length=40, description=IGNORED)
+    model_config = ConfigDict(extra="forbid")
+
+    product: StoredText | None = Field(default=None, max_length=40, description=IGNORED)
     surface: str = Field(min_length=1, max_length=64, pattern=SURFACE)
     locale: Literal["en", "fa"] = "en"
     labels: Labels
@@ -88,7 +94,7 @@ class SortIn(Schema):
         description="Use distinct item IDs so each decision maps to one input.",
         json_schema_extra={"uniqueItems": True},
     )
-    instruction: str | None = Field(default=None, max_length=500)
+    instruction: StoredText | None = Field(default=None, max_length=500)
     refresh: bool = False
 
 

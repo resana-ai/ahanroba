@@ -1,7 +1,12 @@
+import re
 from datetime import date, datetime
-from typing import Any, ClassVar, Literal, Self
+from typing import Annotated, Any, ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+# Mirror TextGuard in the public schema. Python's regex engine accepts the
+# surrogate range. JSON parsers combine valid pairs into a single character.
+StoredText = Annotated[str, Field(pattern=re.compile(r"^[^\u0000\uD800-\uDFFF]*$"))]
 
 
 class Schema(BaseModel):

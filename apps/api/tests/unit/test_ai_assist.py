@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import AsyncIterator, Iterator
 from types import SimpleNamespace
 from typing import Any
@@ -6,6 +7,7 @@ from typing import Any
 import httpx
 import pytest
 from fastapi import FastAPI
+from jsonschema import Draft202012Validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ahanroba_api import problems
@@ -17,6 +19,7 @@ from ahanroba_api.services import assist as assist_svc
 from ahanroba_common import ratelimit
 from ahanroba_common.errors import Problem, install_problem_handlers
 from ahanroba_common.platform import CoreError, CoreUnavailable
+from ahanroba_common.textguard import TextGuard
 
 pytestmark = pytest.mark.anyio
 
@@ -482,6 +485,51 @@ async def test_a_person_can_only_ask_so_often(world: World) -> None:
     async with world.client("amir") as other:
         assert (await other.post(ASSIST, json=ask(instruction="mine"))).status_code == 200
     assert len(world.platform.calls) == 3
+
+
+async def test_batch_contract_matches_nested_fields_and_storable_text(world: World) -> None:
+    world.app.add_middleware(TextGuard)
+    spec = world.app.openapi()
+    content = spec["paths"][CLASSIFY]["post"]["requestBody"]["content"]
+    contract = Draft202012Validator(
+        {**content["application/json"]["schema"], "components": spec["components"]}
+    )
+    item = {"id": "reply", "text": "پیام\nممنون 👋"}
+    body = {"surface": "inbox", "labels": LABELS, "items": [item]}
+    contract.validate(body)
+    contract.validate({**body, "product": None, "instruction": None})
+    async with world.client() as api:
+        for invalid in (
+            {**body, "extra": True},
+            {**body, "items": [{**item, "extra": True}]},
+            {**body, "labels": [{**LABELS[0], "extra": True}, LABELS[1]]},
+            {**body, "product": "test\x00"},
+            {**body, "instruction": "sort\ud800"},
+            {**body, "items": [{**item, "id": "id\x00"}]},
+            {**body, "items": [{**item, "text": "message\udfff"}]},
+            {**body, "labels": [{"value": "yes\x00"}, LABELS[1]]},
+            {**body, "labels": [{**LABELS[0], "description": "\ud800"}, LABELS[1]]},
+        ):
+            assert not contract.is_valid(invalid)
+            response = await api.post(
+                CLASSIFY,
+                content=json.dumps(invalid),
+                headers={"Content-Type": "application/json"},
+            )
+            assert response.status_code == 422
+        # Equal keys with different text need an application-level uniqueness check.
+        repeated = [LABELS[0], {**LABELS[0], "description": "another meaning"}]
+        assert (await api.post(CLASSIFY, json={**body, "labels": repeated})).status_code == 422
+        items = [item, {**item, "text": "another reply"}]
+        assert (await api.post(CLASSIFY, json={**body, "items": items})).status_code == 422
+        assert world.platform.calls == []
+        assert world.audits == []
+        decision = {"n": 1, "label": "warm", "confidence": 0.8, "rationale": ""}
+        world.platform.replies = [{"items": [decision]}]
+        accepted = await api.post(CLASSIFY, json=body)
+        assert accepted.status_code == 200
+        assert accepted.json()["items"][0]["label"] == "warm"
+        assert len(world.platform.calls) == 1
 
 
 async def test_a_batch_of_texts_is_sorted_in_one_call(world: World) -> None:

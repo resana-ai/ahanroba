@@ -22,6 +22,7 @@ from ahanroba_api.domain.org_settings import (
 from ahanroba_api.domain.roles import Action
 from ahanroba_api.http import AhanrobaRoute, IfMatch, etag_for
 from ahanroba_api.schemas.common import TalentSummary
+from ahanroba_api.schemas.queues import ComplianceQueueSearchIn
 from ahanroba_api.schemas.work import (
     CampaignOut,
     ExportIn,
@@ -51,17 +52,17 @@ async def summary(ctx: ComplianceRead) -> dict[str, Any]:
 
 @router.post("/compliance/queue/search", tags=["compliance"])
 async def search_queue(
-    ctx: ComplianceWrite,
-    queue: Annotated[Literal["unknown", "retention", "dsr"], Body()],
-    q: Annotated[str, Body(max_length=100)] = "",
-    offset: Annotated[int, Body(strict=True, ge=0, le=2147483647)] = 0,
-    limit: Annotated[int, Body(strict=True, ge=1, le=101)] = 26,
+    ctx: ComplianceWrite, body: ComplianceQueueSearchIn
 ) -> list[TalentSummary] | list[dict[str, Any]]:
     """Search private administrative queues before paging. Keep terms out of URLs."""
-    if queue == "dsr":
-        return await compliance_svc.dsr_list(ctx, q=q, offset=offset, limit=limit)
+    if body.queue == "dsr":
+        return await compliance_svc.dsr_list(ctx, q=body.q, offset=body.offset, limit=body.limit)
     return await compliance_svc.record_queue(
-        ctx, limit, q=q, offset=offset, due_within=60 if queue == "retention" else None
+        ctx,
+        body.limit,
+        q=body.q,
+        offset=body.offset,
+        due_within=60 if body.queue == "retention" else None,
     )
 
 
