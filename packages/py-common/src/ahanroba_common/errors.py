@@ -21,6 +21,7 @@ _TITLES: dict[str, tuple[str, str]] = {
     "forbidden": ("این کار برای نقش شما مجاز نیست", "Not allowed for your role"),
     "org-required": ("سازمان فعال مشخص نیست", "An active organization is required"),
     "not-found": ("پیدا نشد", "Not found"),
+    "conflict": ("تعارض", "Conflict"),
     "version-conflict": ("این مورد در این فاصله تغییر کرده است", "Resource changed"),
     "precondition-required": ("هدر If-Match لازم است", "If-Match header is required"),
     "validation-error": ("ورودی نامعتبر است", "Invalid input"),

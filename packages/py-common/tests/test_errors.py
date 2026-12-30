@@ -101,3 +101,10 @@ def test_problem_exceptions_render_as_problem_details() -> None:
 def test_problem_schema_is_published_in_openapi() -> None:
     schema = _app().app.openapi()
     assert schema["components"]["schemas"]["Problem"]["title"] == "Problem"
+
+
+def test_conflict_title_is_localized_without_loading_product_routes() -> None:
+    resp = _app().delete("/items/9", headers={"Accept-Language": "fa-IR"})
+    assert resp.status_code == 409
+    assert resp.json()["title"] == "تعارض"
+    assert resp.json()["code"] == "conflict"

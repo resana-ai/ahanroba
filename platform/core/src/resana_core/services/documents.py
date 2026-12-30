@@ -103,7 +103,7 @@ async def extract_text(name: str, content: bytes) -> tuple[str, str]:
     lower = name.lower()
     if lower.endswith(".pdf"):
         from pypdf import PdfReader
-        from pypdf.errors import PdfReadError
+        from pypdf.errors import LimitReachedError, PdfReadError
 
         try:
             reader = PdfReader(io.BytesIO(content))
@@ -111,7 +111,7 @@ async def extract_text(name: str, content: bytes) -> tuple[str, str]:
                 raise ParseError("encrypted")
             text = "\n".join(page.extract_text() or "" for page in reader.pages)
             pages = len(reader.pages)
-        except PdfReadError as exc:
+        except (LimitReachedError, PdfReadError) as exc:
             raise ParseError("corrupt") from exc
         if len(text.strip()) < MIN_TEXT_PER_PAGE * max(1, pages) // 2:
             return await _ocr_pdf(content, pages), "ocr"
