@@ -54,8 +54,8 @@ async def search_queue(
     ctx: ComplianceWrite,
     queue: Annotated[Literal["unknown", "retention", "dsr"], Body()],
     q: Annotated[str, Body(max_length=100)] = "",
-    offset: Annotated[int, Body(ge=0, le=2147483647)] = 0,
-    limit: Annotated[int, Body(ge=1, le=101)] = 26,
+    offset: Annotated[int, Body(strict=True, ge=0, le=2147483647)] = 0,
+    limit: Annotated[int, Body(strict=True, ge=1, le=101)] = 26,
 ) -> list[TalentSummary] | list[dict[str, Any]]:
     """Search private administrative queues before paging. Keep terms out of URLs."""
     if queue == "dsr":

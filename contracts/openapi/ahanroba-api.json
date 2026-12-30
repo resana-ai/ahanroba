@@ -4523,15 +4523,16 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
                   "maxLength": 512
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "An empty cursor selects the first page.",
               "title": "Cursor"
-            }
+            },
+            "description": "An empty cursor selects the first page."
           },
           {
             "name": "authorization",
@@ -32251,7 +32252,9 @@
                 },
                 "type": "array",
                 "maxItems": 12,
-                "minItems": 2
+                "minItems": 2,
+                "uniqueItems": true,
+                "description": "Use distinct label values, even when descriptions differ."
               },
               {
                 "type": "null"
@@ -39679,7 +39682,9 @@
             "type": "array",
             "maxItems": 12,
             "minItems": 2,
-            "title": "Labels"
+            "uniqueItems": true,
+            "title": "Labels",
+            "description": "Use distinct label values, even when descriptions differ."
           },
           "items": {
             "items": {
@@ -39688,7 +39693,9 @@
             "type": "array",
             "maxItems": 25,
             "minItems": 1,
-            "title": "Items"
+            "uniqueItems": true,
+            "title": "Items",
+            "description": "Use distinct item IDs so each decision maps to one input."
           },
           "instruction": {
             "anyOf": [

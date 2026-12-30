@@ -4641,9 +4641,15 @@ export interface components {
              * @enum {string}
              */
             locale: "en" | "fa";
-            /** Labels */
+            /**
+             * Labels
+             * @description Use distinct label values, even when descriptions differ.
+             */
             labels: components["schemas"]["AssistLabelIn"][];
-            /** Items */
+            /**
+             * Items
+             * @description Use distinct item IDs so each decision maps to one input.
+             */
             items: components["schemas"]["SortItemIn"][];
             /** Instruction */
             instruction?: string | null;
@@ -8547,6 +8553,7 @@ export interface operations {
                 /** @description Words in the Kadr job title */
                 q?: string | null;
                 limit?: number;
+                /** @description An empty cursor selects the first page. */
                 cursor?: string | null;
             };
             header?: {

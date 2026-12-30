@@ -157,6 +157,16 @@ async def test_private_queues_reach_later_matches(
     ) as client:
         compliance = "/v1/compliance/queue/search"
         follow_ups = "/v1/follow-ups/search"
+        for route, queue in ((compliance, "unknown"), (follow_ups, "today")):
+            for invalid in (True, "10", 3.5):
+                result = await client.post(route, json={"queue": queue, "limit": invalid})
+                assert result.status_code == 422
+        result = await client.post(compliance, json={"queue": "unknown", "offset": False})
+        assert result.status_code == 422
+        # Browsers encode an unset optional query parameter as an empty string.
+        missing = await client.get("/v1/kadr/jobs")
+        empty = await client.get("/v1/kadr/jobs", params={"cursor": ""})
+        assert missing.status_code == empty.status_code == 409
         replies = await client.post(compliance, json={"queue": "unknown", "q": "کیان ۲۰۹"})
         assert replies.status_code == 200
         assert [r["id"] for r in replies.json()] == ["person_209"]

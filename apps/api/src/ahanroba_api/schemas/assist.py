@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -19,6 +19,17 @@ class AssistLabelIn(Schema):
     description: str = Field(default="", max_length=200)
 
 
+Labels = Annotated[
+    list[AssistLabelIn],
+    Field(
+        min_length=2,
+        max_length=12,
+        description="Use distinct label values, even when descriptions differ.",
+        json_schema_extra={"uniqueItems": True},
+    ),
+]
+
+
 class AssistIn(Schema):
     product: str | None = Field(default=None, max_length=40, description=IGNORED)
     surface: str = Field(min_length=1, max_length=64, pattern=SURFACE)
@@ -26,7 +37,7 @@ class AssistIn(Schema):
     locale: Literal["en", "fa"] = "en"
     title: str | None = Field(default=None, max_length=200)
     context: dict[str, Any]
-    labels: list[AssistLabelIn] | None = Field(default=None, min_length=2, max_length=12)
+    labels: Labels | None = None
     instruction: str | None = Field(default=None, max_length=500)
     refresh: bool = False
 
@@ -70,8 +81,13 @@ class SortIn(Schema):
     product: str | None = Field(default=None, max_length=40, description=IGNORED)
     surface: str = Field(min_length=1, max_length=64, pattern=SURFACE)
     locale: Literal["en", "fa"] = "en"
-    labels: list[AssistLabelIn] = Field(min_length=2, max_length=12)
-    items: list[SortItemIn] = Field(min_length=1, max_length=25)
+    labels: Labels
+    items: list[SortItemIn] = Field(
+        min_length=1,
+        max_length=25,
+        description="Use distinct item IDs so each decision maps to one input.",
+        json_schema_extra={"uniqueItems": True},
+    )
     instruction: str | None = Field(default=None, max_length=500)
     refresh: bool = False
 

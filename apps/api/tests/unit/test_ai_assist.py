@@ -562,3 +562,14 @@ def test_numbers_are_compared_by_value_and_only_shown_ones_pass() -> None:
     one = rules.fingerprint("assist", {"b": 1, "a": {"y": 2, "x": 1}, "refresh": False})
     assert one == rules.fingerprint("assist", {"a": {"x": 1, "y": 2}, "b": 1, "refresh": True})
     assert one != rules.fingerprint("classify", {"a": {"x": 1, "y": 2}, "b": 1})
+
+
+def test_ai_lists_document_distinct_labels_and_item_ids() -> None:
+    from ahanroba_api.schemas.assist import AssistIn, SortIn
+
+    optional = AssistIn.model_json_schema()["properties"]["labels"]["anyOf"]
+    labels = next(shape for shape in optional if shape.get("type") == "array")
+    batch = SortIn.model_json_schema()["properties"]
+    for field in (labels, batch["labels"], batch["items"]):
+        assert field["uniqueItems"] is True
+        assert "distinct" in field["description"].lower()

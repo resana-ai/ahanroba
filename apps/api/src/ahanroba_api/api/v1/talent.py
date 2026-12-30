@@ -287,7 +287,9 @@ async def kadr_jobs(
         str | None, Query(max_length=100, description="Words in the Kadr job title")
     ] = None,
     limit: Limit_ = 100,
-    cursor: Annotated[str | None, Query(min_length=1, max_length=512)] = None,
+    cursor: Annotated[
+        str | None, Query(max_length=512, description="An empty cursor selects the first page.")
+    ] = None,
 ) -> KadrJobList:
     settings, _ = await org_settings(ctx.session, ctx.org_id)
     return await kadr_svc.open_jobs(ctx, settings, q=q, limit=limit, cursor=cursor)
@@ -369,7 +371,7 @@ async def search_follow_ups(
     queue: Annotated[Literal["late", "today", "renew", "blocked"], Body()],
     q: Annotated[str, Body(max_length=100)] = "",
     cursor: Annotated[str | None, Body(max_length=512)] = None,
-    limit: Annotated[int, Body(ge=1, le=100)] = 100,
+    limit: Annotated[int, Body(strict=True, ge=1, le=100)] = 100,
 ) -> Page[TaskOut] | Page[TalentSummary]:
     """A private query over the signed-in member's tasks or permitted profiles."""
     ctx.require(Action.VIEW_RECORDS)
