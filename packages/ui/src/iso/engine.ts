@@ -323,7 +323,12 @@ function prepare(scene: Scene) {
 }
 
 function svgAttribute(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 /** The scene at rest, as SVG markup for inside `<svg viewBox="0 0 480 372">`. */
@@ -331,7 +336,9 @@ export function renderScene(scene: Scene): string {
   const { sorted, scale, move } = prepare(scene);
   const pieces = sorted.map(({ solid, part }, i) => {
     const drawn = shape(solid, HOME)
-      .paths.map(([name, data]) => `<path class="${svgAttribute(name)}" d="${svgAttribute(data)}"/>`)
+      .paths.map(
+        ([name, data]) => `<path class="${svgAttribute(name)}" d="${svgAttribute(data)}"/>`,
+      )
       .join("");
     return `<g class="iso-piece" data-i="${i}" data-part="${svgAttribute(scene.parts[part]!.id)}"${solid.key ? ' data-key=""' : ""}${solid.on ? ' data-on=""' : ""}>${drawn}</g>`;
   });
