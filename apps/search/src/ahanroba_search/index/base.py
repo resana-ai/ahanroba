@@ -13,7 +13,9 @@ class Hit:
 
 
 class TalentIndex(Protocol):
-    async def upsert(
+    async def put_documents(self, tenant_id: str, docs: Sequence[dict[str, Any]]) -> None: ...
+
+    async def put_vectors(
         self, tenant_id: str, docs: Sequence[dict[str, Any]], vectors: Sequence[list[float] | None]
     ) -> None: ...
 

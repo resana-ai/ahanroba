@@ -29,7 +29,11 @@ async def _vectors(services: Services, docs: Sequence[dict[str, Any]]) -> list[l
 async def upsert_docs(services: Services, tenant_id: str, docs: Sequence[dict[str, Any]]) -> int:
     if not docs:
         return 0
-    await services.index.upsert(tenant_id, docs, await _vectors(services, docs))
+    # An embedding worker can spend minutes loading its first model. Publish the
+    # searchable text first while retaining ordering and retries for this event.
+    await services.index.put_documents(tenant_id, docs)
+    vectors = await _vectors(services, docs)
+    await services.index.put_vectors(tenant_id, docs, vectors)
     return len(docs)
 
 

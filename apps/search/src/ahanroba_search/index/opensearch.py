@@ -127,17 +127,23 @@ class OpenSearchQdrantIndex:
             "doc": doc,
         }
 
-    async def upsert(
-        self, tenant_id: str, docs: Sequence[dict[str, Any]], vectors: Sequence[list[float] | None]
-    ) -> None:
-        dims = {len(v) for v in vectors if v}
-        await self._ensure(next(iter(dims)) if dims else None)
+    async def put_documents(self, tenant_id: str, docs: Sequence[dict[str, Any]]) -> None:
+        await self._ensure()
         body: list[dict[str, Any]] = []
         for doc in docs:
             body.append({"index": {"_index": self._index, "_id": doc["id"], "routing": tenant_id}})
             body.append(self._source(doc))
         if body:
-            await self._os.bulk(body=body, refresh="wait_for")
+            result = await self._os.bulk(body=body, refresh="wait_for")
+            if result.get("errors"):
+                # Do not acknowledge an incomplete page or log candidate fields.
+                raise RuntimeError("Search index rejected one or more documents")
+
+    async def put_vectors(
+        self, tenant_id: str, docs: Sequence[dict[str, Any]], vectors: Sequence[list[float] | None]
+    ) -> None:
+        dims = {len(v) for v in vectors if v}
+        await self._ensure(next(iter(dims)) if dims else None)
         points = [
             models.PointStruct(
                 id=point_id(doc["id"]),
