@@ -7208,7 +7208,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_search_follow_ups_v1_follow_ups_search_post"
+                "$ref": "#/components/schemas/FollowUpSearchIn"
               }
             }
           }
@@ -23584,7 +23584,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_search_queue_v1_compliance_queue_search_post"
+                "$ref": "#/components/schemas/ComplianceQueueSearchIn"
               }
             }
           }
@@ -32294,15 +32294,18 @@
             "type": "string",
             "maxLength": 40,
             "minLength": 1,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
             "title": "Value"
           },
           "description": {
             "type": "string",
             "maxLength": 200,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
             "title": "Description",
             "default": ""
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -32560,88 +32563,6 @@
           "excluded_by_reason"
         ],
         "title": "AudienceSummary"
-      },
-      "Body_search_follow_ups_v1_follow_ups_search_post": {
-        "properties": {
-          "queue": {
-            "type": "string",
-            "enum": [
-              "late",
-              "today",
-              "renew",
-              "blocked"
-            ],
-            "title": "Queue"
-          },
-          "q": {
-            "type": "string",
-            "maxLength": 100,
-            "title": "Q",
-            "default": ""
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 512
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cursor"
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "default": 100
-          }
-        },
-        "type": "object",
-        "required": [
-          "queue"
-        ],
-        "title": "Body_search_follow_ups_v1_follow_ups_search_post"
-      },
-      "Body_search_queue_v1_compliance_queue_search_post": {
-        "properties": {
-          "queue": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "retention",
-              "dsr"
-            ],
-            "title": "Queue"
-          },
-          "q": {
-            "type": "string",
-            "maxLength": 100,
-            "title": "Q",
-            "default": ""
-          },
-          "offset": {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 0.0,
-            "title": "Offset",
-            "default": 0
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 101.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "default": 26
-          }
-        },
-        "type": "object",
-        "required": [
-          "queue"
-        ],
-        "title": "Body_search_queue_v1_compliance_queue_search_post"
       },
       "Body_suspend_v1_ops_orgs__org_id__outreach_suspension_post": {
         "properties": {
@@ -33332,6 +33253,46 @@
         },
         "type": "object",
         "title": "CompleteIn"
+      },
+      "ComplianceQueueSearchIn": {
+        "properties": {
+          "queue": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "retention",
+              "dsr"
+            ],
+            "title": "Queue"
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
+            "title": "Q",
+            "default": ""
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 101.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 26
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "queue"
+        ],
+        "title": "ComplianceQueueSearchIn"
       },
       "ContactIn": {
         "properties": {
@@ -34172,6 +34133,55 @@
         },
         "type": "object",
         "title": "FilesIn"
+      },
+      "FollowUpSearchIn": {
+        "properties": {
+          "queue": {
+            "type": "string",
+            "enum": [
+              "late",
+              "today",
+              "renew",
+              "blocked"
+            ],
+            "title": "Queue"
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
+            "title": "Q",
+            "default": ""
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "minLength": 46,
+                "pattern": "^WyI[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor unchanged, or null for the first page."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 100
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "queue"
+        ],
+        "title": "FollowUpSearchIn"
       },
       "GiveConsent": {
         "properties": {
@@ -39650,7 +39660,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 40
+                "maxLength": 40,
+                "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$"
               },
               {
                 "type": "null"
@@ -39701,7 +39712,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 500
+                "maxLength": 500,
+                "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$"
               },
               {
                 "type": "null"
@@ -39715,6 +39727,7 @@
             "default": false
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "surface",
@@ -39729,15 +39742,18 @@
             "type": "string",
             "maxLength": 64,
             "minLength": 1,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
             "title": "Id"
           },
           "text": {
             "type": "string",
             "maxLength": 2000,
             "minLength": 1,
+            "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$",
             "title": "Text"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",

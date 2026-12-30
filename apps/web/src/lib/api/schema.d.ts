@@ -2354,49 +2354,6 @@ export interface components {
                 [key: string]: number;
             };
         };
-        /** Body_search_follow_ups_v1_follow_ups_search_post */
-        Body_search_follow_ups_v1_follow_ups_search_post: {
-            /**
-             * Queue
-             * @enum {string}
-             */
-            queue: "late" | "today" | "renew" | "blocked";
-            /**
-             * Q
-             * @default
-             */
-            q: string;
-            /** Cursor */
-            cursor?: string | null;
-            /**
-             * Limit
-             * @default 100
-             */
-            limit: number;
-        };
-        /** Body_search_queue_v1_compliance_queue_search_post */
-        Body_search_queue_v1_compliance_queue_search_post: {
-            /**
-             * Queue
-             * @enum {string}
-             */
-            queue: "unknown" | "retention" | "dsr";
-            /**
-             * Q
-             * @default
-             */
-            q: string;
-            /**
-             * Offset
-             * @default 0
-             */
-            offset: number;
-            /**
-             * Limit
-             * @default 26
-             */
-            limit: number;
-        };
         /** Body_suspend_v1_ops_orgs__org_id__outreach_suspension_post */
         Body_suspend_v1_ops_orgs__org_id__outreach_suspension_post: {
             /** Reason */
@@ -2616,6 +2573,29 @@ export interface components {
         CompleteIn: {
             /** Parts */
             parts?: components["schemas"]["PartIn"][];
+        };
+        /** ComplianceQueueSearchIn */
+        ComplianceQueueSearchIn: {
+            /**
+             * Queue
+             * @enum {string}
+             */
+            queue: "unknown" | "retention" | "dsr";
+            /**
+             * Q
+             * @default
+             */
+            q: string;
+            /**
+             * Offset
+             * @default 0
+             */
+            offset: number;
+            /**
+             * Limit
+             * @default 26
+             */
+            limit: number;
         };
         /** ContactIn */
         ContactIn: {
@@ -2896,6 +2876,29 @@ export interface components {
         FilesIn: {
             /** Files */
             files?: components["schemas"]["FileSpec"][];
+        };
+        /** FollowUpSearchIn */
+        FollowUpSearchIn: {
+            /**
+             * Queue
+             * @enum {string}
+             */
+            queue: "late" | "today" | "renew" | "blocked";
+            /**
+             * Q
+             * @default
+             */
+            q: string;
+            /**
+             * Cursor
+             * @description Pass the previous page's next_cursor unchanged, or null for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Limit
+             * @default 100
+             */
+            limit: number;
         };
         /** GiveConsent */
         GiveConsent: {
@@ -10432,7 +10435,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Body_search_follow_ups_v1_follow_ups_search_post"];
+                "application/json": components["schemas"]["FollowUpSearchIn"];
             };
         };
         responses: {
@@ -21719,7 +21722,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Body_search_queue_v1_compliance_queue_search_post"];
+                "application/json": components["schemas"]["ComplianceQueueSearchIn"];
             };
         };
         responses: {
