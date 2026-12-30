@@ -46,8 +46,16 @@ test("campaign from draft to approval to delivery", async ({ page }) => {
   await signUp(page, { name: "Sara Ahmadi", org: `Agency ${unique("cmp")}` });
   await signIn(page);
   await page.goto("/settings/limits");
-  await page.getByLabel("From", { exact: true }).fill("00:00");
-  await page.getByLabel("To", { exact: true }).fill("23:59");
+  for (const [field, value] of [
+    ["From: Hour", "00"],
+    ["From: Minute", "00"],
+    ["To: Hour", "23"],
+    ["To: Minute", "55"],
+  ] as const) {
+    const control = page.getByRole("combobox", { name: field, exact: true });
+    await control.selectOption(value);
+    await expect(control).toHaveValue(value);
+  }
   await page.getByLabel("No sending on Fridays").click();
   await page.getByLabel("No sending on public holidays").click();
   await page.getByRole("button", { name: "Save" }).click();
@@ -86,6 +94,19 @@ test("campaign from draft to approval to delivery", async ({ page }) => {
   await page.goto("/approvals");
   await expect(page.getByText("“First contact with the DevOps team”")).toBeVisible();
   await expectAccessible(page);
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tehran",
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  if (clock.format() >= "23:53") {
+    const untilNextWindow = 8 * 60_000;
+    test.setTimeout(test.info().timeout + untilNextWindow);
+    await expect
+      .poll(() => clock.format() < "23:53", { timeout: untilNextWindow, intervals: [3000] })
+      .toBe(true);
+  }
   await page.getByRole("button", { name: "Approve and launch" }).click();
   await expect(page.getByText("Decision recorded")).toBeVisible();
   await page.goto("/campaigns");
