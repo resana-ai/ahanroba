@@ -186,7 +186,7 @@ def _received(box: MailpitContainer, count: int) -> list[EmailMessage]:
             _class=EmailMessage,
             policy=policy.default,
         )
-        for m in sorted(listed, key=lambda m: str(m["Created"]))
+        for m in listed
     ]
 
 
@@ -210,13 +210,17 @@ async def test_otp_mail_follows_the_locale_with_resana_and_code_in_the_subject(
         assert await system_mail.send(
             mailer,
             settings,
-            to="sara@example.test",
+            to=f"sara+{locale}@example.test",
             locale=locale,
             subject=t(locale, "mail.otp.subject", code="482913"),
             title=t(locale, "mail.otp.subject", code="482913"),
             paragraphs=[t(locale, "mail.otp.body", code="482913")],
         )
-    english, persian = _received(mailpit, 2)
+    messages = _received(mailpit, 2)
+    assert len(messages) == 2
+    delivered = {str(message["To"]): message for message in messages}
+    assert set(delivered) == {"sara+en@example.test", "sara+fa@example.test"}
+    english, persian = delivered["sara+en@example.test"], delivered["sara+fa@example.test"]
     assert english["Subject"] == "Your Resana code: 482913"
     english_html = english.get_body(("html",))
     assert english_html is not None
