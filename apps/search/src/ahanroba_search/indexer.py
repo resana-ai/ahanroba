@@ -3,7 +3,7 @@ from typing import Any
 
 import structlog
 
-from ahanroba_common.events import CloudEvent
+from ahanroba_common.events import CloudEvent, Topics
 from ahanroba_common.platform import CoreError, CoreUnavailable
 from ahanroba_common.spare import shared
 from ahanroba_search.analyzer import vector_text
@@ -73,6 +73,50 @@ async def rebuild(services: Services, tenant_id: str) -> int:
     return await index_pages(services, tenant_id)
 
 
+async def handle_upserts(services: Services, topic: str, events: Sequence[CloudEvent]) -> int:
+    """One tenant and at most one document page per refresh. Deletes stay in order."""
+    if topic != Topics.INT_INDEX or len(events) < 2:
+        return 0
+    tenant = events[0].tenantid
+    if not tenant:
+        return 0
+    requests: list[tuple[str, list[str]]] = []
+    size = 0
+    for event in events:
+        ids = event.data.get("talent_ids")
+        if (
+            event.type != "ahanroba.index.requested"
+            or event.tenantid != tenant
+            or event.data.get("tenant_id") != tenant
+            or event.data.get("op") != "upsert"
+            or not isinstance(ids, list)
+            or not ids
+            or size + len(ids) > PAGE
+            or not all(isinstance(i, str) and i for i in ids)
+        ):
+            break
+        requests.append((f"processed:{event.id}", ids))
+        size += len(ids)
+    if len(requests) < 2:
+        return 0
+
+    store = shared(services.redis)
+    claimed: list[str] = []
+    pending: dict[str, None] = {}
+    try:
+        for key, ids in requests:
+            if await store.set(key, "1", nx=True, ex=7 * 86400):
+                claimed.append(key)
+                pending.update(dict.fromkeys(ids))
+        if pending:
+            await index_ids(services, tenant, list(pending))
+    except BaseException:
+        if claimed:
+            await store.delete(*claimed)
+        raise
+    return len(requests)
+
+
 async def handle(services: Services, topic: str, event: CloudEvent) -> bool:
     key = f"processed:{event.id}"
     if not await shared(services.redis).set(key, "1", nx=True, ex=7 * 86400):
@@ -92,7 +136,7 @@ async def handle(services: Services, topic: str, event: CloudEvent) -> bool:
                 await index_ids(services, tenant, ids)
         elif event.type == "ahanroba.tenant.deleted":
             await services.index.delete_tenant(tenant)
-    except Exception:
+    except BaseException:
         await shared(services.redis).delete(key)
         raise
     return True

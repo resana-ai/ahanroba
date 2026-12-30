@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import signal
+from functools import partial
 
 import structlog
 from opensearchpy.exceptions import ConnectionError as OpenSearchConnectionError
@@ -28,7 +29,16 @@ async def consume(services: Services, stop: asyncio.Event) -> None:
             # the search engines are away: the event waits, it is not at fault
             raise ConnectionError("the index is not reachable") from exc
 
-    await run_consumer(settings.kafka_bootstrap, TOPICS, settings.consumer_group, handler, stop)
+    await run_consumer(
+        settings.kafka_bootstrap,
+        TOPICS,
+        settings.consumer_group,
+        handler,
+        stop,
+        batch_handler=partial(indexer.handle_upserts, services),
+        # The first imported record may create its topic long after the worker starts.
+        metadata_max_age_ms=10_000,
+    )
 
 
 async def run(settings: Settings, stop: asyncio.Event) -> None:
