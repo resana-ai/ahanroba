@@ -7,9 +7,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from redis.asyncio import Redis
-from test_every_tool import ORG, app
 
 from ahanroba_common.spare import OwnStore, Spare
+
+from .test_every_tool import ORG, app
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 __all__ = ["app"]
