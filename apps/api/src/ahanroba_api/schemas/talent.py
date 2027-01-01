@@ -256,7 +256,11 @@ BulkAction = TagBulk | PoolBulk | ArchiveBulk | TaskBulk | CampaignBulk
 
 
 class BulkIn(RootModel[Annotated[BulkAction, Field(discriminator="action")]]):
-    pass
+    @model_validator(mode="after")
+    def _distinct_people(self) -> BulkIn:
+        if len(set(self.root.talent_ids)) != len(self.root.talent_ids):
+            raise ValueError("Include each person only once in talent_ids")
+        return self
 
 
 class BulkRow(Schema):

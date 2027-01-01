@@ -913,11 +913,23 @@ async def add_to_draft(ctx: Ctx, campaign_id: str, talent_ids: Sequence[str]) ->
     c = await load(ctx, campaign_id, for_update=True)
     if c.status != CampaignStatus.DRAFT:
         raise Problem(409, "campaign-not-editable")
+    if not talent_ids:
+        return
     ref = dict(c.audience_ref or {})
     if ref.get("kind") != "talent_ids":
         ids, _ = await audience_ids(ctx, c)
         ref = {"kind": "talent_ids", "talent_ids": ids}
-    ref["talent_ids"] = sorted(set(ref.get("talent_ids") or []) | set(talent_ids))[:5000]
+    current = set(ref.get("talent_ids") or [])
+    combined = current.union(talent_ids)
+    if combined == current:
+        return
+    if len(combined) > 5000:
+        raise Problem(
+            422,
+            "validation-error",
+            detail="A draft accepts up to 5000 people. Select fewer people and try again.",
+        )
+    ref["talent_ids"] = sorted(combined)
     c.audience_ref = ref
     c.bump()
 
