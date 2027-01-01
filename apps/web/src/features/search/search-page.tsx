@@ -36,7 +36,7 @@ import { useHotkeys } from "@/lib/hotkeys";
 import { useAction, useProblemToast } from "@/lib/use-api";
 
 import { NetworkCard } from "./network-card";
-import { SavedSearches, SaveSearchDialog } from "./saved-searches";
+import { SavedSearches, SaveSearchDialog, useSavedSearches } from "./saved-searches";
 
 type Result = Schemas["SearchOut"];
 type Own = Schemas["OwnResult"];
@@ -83,18 +83,44 @@ function without(filters: Filters, key: string, value: unknown): Filters {
 }
 
 export function SearchPage() {
+  const params = useSearchParams();
+  const query = params.get("q") ?? "";
+  const savedId = query ? null : params.get("saved");
+  const savedList = useSavedSearches();
+  const saved = savedList.data?.find((s) => s.id === savedId);
+  if (savedId && savedList.isPending) return <Skeleton className="rounded-card h-24" />;
+  return (
+    <SearchResults
+      key={savedId ? `saved:${savedId}:${saved?.id ?? ""}` : `query:${query}`}
+      query={saved?.query_text ?? query}
+      saved={saved}
+      missing={!!savedId && !saved}
+      savedList={savedList.data}
+    />
+  );
+}
+
+function SearchResults({
+  query,
+  saved,
+  missing,
+  savedList,
+}: {
+  query: string;
+  saved: Schemas["SavedSearchOut"] | undefined;
+  missing: boolean;
+  savedList: Schemas["SavedSearchOut"][] | undefined;
+}) {
   const t = useTranslations("search");
   const tsens = useTranslations("sensitive");
   const tsrc = useTranslations("source");
   const f = useFormat();
-  const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const client = useQueryClient();
   const onProblem = useProblemToast();
   const { atLeast } = useSession();
-  const initial = params.get("q") ?? "";
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState(query);
   const [result, setResult] = useState<Result | null>(null);
   const [own, setOwn] = useState<Own[]>([]);
   const [network, setNetwork] = useState<Net[]>([]);
@@ -107,27 +133,40 @@ export function SearchPage() {
   const [saving, setSaving] = useState(false);
   const [tagFor, setTagFor] = useState<string | null>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const lastQuery = useRef<string>("");
-  const [activeQuery, setActiveQuery] = useState("");
+  const started = useRef(false);
+  const generation = useRef(0);
+  const requested = saved?.scope ?? "both";
+  const searchScope =
+    atLeast("recruiter") && (requested === "network" || requested === "both") ? requested : "own";
   const run = useAction({
-    mutationFn: (input: { query: string; filters: Filters | null }) =>
+    mutationFn: (input: { filters: Filters | null; generation: number }) =>
       sendJson<Result>("POST", "/v1/search", {
-        query: input.query,
-        scope: atLeast("recruiter") ? "both" : "own",
+        query,
+        scope: searchScope,
         filters: input.filters ?? undefined,
         use_parsed: input.filters === null,
         limit: 20,
       }),
-    onMutate: () => setRejected(null),
-    onSuccess: (out) => {
+    onMutate: (input) => {
+      setRejected(null);
+      setResult(null);
+      setFilters(input.filters);
+      setOwn([]);
+      setNetwork([]);
+      setSelected(new Set());
+    },
+    onSuccess: (out, input) => {
+      if (input.generation !== generation.current) return;
       setResult(out);
+      if (!out.own && out.network) setScope("network");
+      else if (!out.network) setScope("own");
       setOwn(out.own?.items ?? []);
       setNetwork(out.network?.items ?? []);
       setFilters(out.parsed_filters);
       setCursor(0);
-      setSelected(new Set());
     },
-    onError: (error) => {
+    onError: (error, input) => {
+      if (input.generation !== generation.current) return;
       if (error instanceof ApiError && error.slug === "sensitive-filter-rejected") {
         const list = error.problem.rejected;
         setRejected(Array.isArray(list) ? list.map(String) : []);
@@ -136,54 +175,38 @@ export function SearchPage() {
     },
   });
   const more = useAction({
-    mutationFn: async () =>
-      (
-        await getJson<Result>(
-          `/v1/search/${result?.search_id}?cursor=${encodeURIComponent(result?.next_cursor ?? "")}`,
-        )
-      ).data,
-    onSuccess: (out) => {
-      setResult((r) => (r ? { ...r, next_cursor: out.next_cursor } : out));
+    mutationFn: async (page: { id: string; cursor: string; generation: number }) =>
+      (await getJson<Result>(`/v1/search/${page.id}?cursor=${encodeURIComponent(page.cursor)}`))
+        .data,
+    onSuccess: (out, page) => {
+      if (page.generation !== generation.current || out.search_id !== page.id) return;
+      setResult((r) => (r ? { ...r, next_cursor: out.next_cursor } : null));
       setOwn((items) => [...items, ...(out.own?.items ?? [])]);
       setNetwork((items) => [...items, ...(out.network?.items ?? [])]);
     },
   });
+  const { mutate } = run;
   const execute = useCallback(
-    (query: string, explicit: Filters | null) => {
-      lastQuery.current = query;
-      setActiveQuery(query);
-      run.mutate({ query, filters: explicit });
+    (filters: Filters | null) => {
+      mutate({ filters, generation: ++generation.current });
     },
-    [run],
+    [mutate],
   );
+  const initialFilters = saved && Object.keys(saved.filters).length ? saved.filters : null;
   useEffect(() => {
-    if (initial && lastQuery.current !== initial) execute(initial, null);
-  }, [initial, execute]);
-  const savedId = params.get("saved");
-  useEffect(() => {
-    if (!savedId || initial) return;
-    let cancelled = false;
-    void getJson<Schemas["SavedSearchOut"][]>("/v1/saved-searches").then(({ data }) => {
-      const saved = data.find((s) => s.id === savedId);
-      if (cancelled || !saved) return;
-      setDraft(saved.query_text);
-      router.replace(`${pathname}?q=${encodeURIComponent(saved.query_text)}`);
-      execute(saved.query_text, Object.keys(saved.filters).length ? saved.filters : null);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [savedId, initial, execute, router, pathname]);
+    if (started.current || (!query && !saved)) return;
+    started.current = true;
+    execute(initialFilters);
+  }, [query, saved, initialFilters, execute]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = draft.trim();
     if (!q) return;
-    router.replace(`${pathname}?q=${encodeURIComponent(q)}`);
-    execute(q, null);
+    if (!saved && q === query) execute(null);
+    else router.replace(`${pathname}?q=${encodeURIComponent(q)}`);
   };
   const refine = (next: Filters) => {
-    setFilters(next);
-    execute(activeQuery, next);
+    execute(next);
   };
   const facetPick = (facet: string, key: string) => {
     const base = { ...(filters ?? {}) };
@@ -263,10 +286,12 @@ export function SearchPage() {
             <p className="text-muted mt-1 max-w-2xl text-sm">{t("description")}</p>
           </div>
           <SavedSearches
-            onRun={(saved) => {
-              setDraft(saved.query_text);
-              router.replace(`${pathname}?q=${encodeURIComponent(saved.query_text)}`);
-              execute(saved.query_text, Object.keys(saved.filters).length ? saved.filters : null);
+            entries={savedList}
+            onRun={(entry) => {
+              if (entry.id === saved?.id) {
+                setDraft(entry.query_text);
+                execute(initialFilters);
+              } else router.replace(`${pathname}?saved=${encodeURIComponent(entry.id)}`);
             }}
           />
         </div>
@@ -297,6 +322,7 @@ export function SearchPage() {
             <span className="hidden sm:inline">{t("submit")}</span>
           </Button>
         </form>
+        {missing ? <p role="alert">{t("saved.unavailable")}</p> : null}
         {chips.length || result ? (
           <div className="flex flex-wrap items-center gap-1.5" aria-label={t("understood")}>
             <span className="text-muted text-xs font-medium">{t("understood")}</span>
@@ -314,6 +340,7 @@ export function SearchPage() {
                   : chip.label}
                 <button
                   type="button"
+                  disabled={run.isPending}
                   onClick={() => refine(without(filters ?? {}, chip.key, chip.value))}
                   className="hover:bg-sky/20 rounded-full p-0.5"
                   aria-label={t("removeFilter", { name: chip.label })}
@@ -400,10 +427,12 @@ export function SearchPage() {
                 value={scope}
                 onValueChange={(v) => setScope(v as Scope)}
               >
-                <SegmentedItem value="own">
-                  <UsersRound className="size-4" aria-hidden />
-                  {t("ownTab", { count: ownTotal })}
-                </SegmentedItem>
+                {result.own ? (
+                  <SegmentedItem value="own">
+                    <UsersRound className="size-4" aria-hidden />
+                    {t("ownTab", { count: ownTotal })}
+                  </SegmentedItem>
+                ) : null}
                 {result.network ? (
                   <SegmentedItem value="network">
                     <Globe2 className="size-4" aria-hidden />
@@ -550,7 +579,14 @@ export function SearchPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => more.mutate(undefined)}
+                  onClick={() => {
+                    if (result.next_cursor)
+                      more.mutate({
+                        id: result.search_id,
+                        cursor: result.next_cursor,
+                        generation: generation.current,
+                      });
+                  }}
                   disabled={more.isPending}
                 >
                   {t("more")}
@@ -586,7 +622,8 @@ export function SearchPage() {
         <SaveSearchDialog
           open
           onOpenChange={setSaving}
-          query={activeQuery}
+          query={query}
+          scope={searchScope}
           filters={filters ?? {}}
         />
       ) : null}

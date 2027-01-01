@@ -26,10 +26,15 @@ export function useSavedSearches() {
   });
 }
 
-export function SavedSearches({ onRun }: { onRun: (saved: Saved) => void }) {
+export function SavedSearches({
+  entries,
+  onRun,
+}: {
+  entries: Saved[] | undefined;
+  onRun: (saved: Saved) => void;
+}) {
   const t = useTranslations("search.saved");
   const f = useFormat();
-  const saved = useSavedSearches();
   const [open, setOpen] = useState(false);
   const remove = useAction({
     mutationFn: (id: string) => sendJson<void>("DELETE", `/v1/saved-searches/${id}`),
@@ -46,18 +51,18 @@ export function SavedSearches({ onRun }: { onRun: (saved: Saved) => void }) {
         <Button variant="outline" size="sm">
           <Bookmark aria-hidden />
           {t("title")}
-          {saved.data?.length ? (
-            <span className="num text-muted text-xs">{f.n(saved.data.length)}</span>
+          {entries?.length ? (
+            <span className="num text-muted text-xs">{f.n(entries.length)}</span>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 p-0">
         <p className="border-line border-b px-4 py-3 text-sm font-bold">{t("title")}</p>
         <ul className="max-h-96 scrollbar-thin overflow-y-auto">
-          {saved.data?.length === 0 ? (
+          {entries?.length === 0 ? (
             <li className="text-muted px-4 py-8 text-center text-sm">{t("empty")}</li>
           ) : null}
-          {saved.data?.map((s) => (
+          {entries?.map((s) => (
             <li
               key={s.id}
               className="border-line flex items-center gap-2 border-b px-3 py-2 last:border-0"
@@ -84,6 +89,8 @@ export function SavedSearches({ onRun }: { onRun: (saved: Saved) => void }) {
               <Button
                 size="icon-sm"
                 variant="ghost"
+                disabled={s.scope === "network" && s.alert === "none"}
+                title={s.scope === "network" ? t("networkOnly") : undefined}
                 onClick={() =>
                   alert.mutate({ id: s.id, alert: s.alert === "none" ? "daily" : "none" })
                 }
@@ -115,24 +122,28 @@ export function SaveSearchDialog({
   open,
   onOpenChange,
   query,
+  scope,
   filters,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   query: string;
+  scope: Schemas["SearchScope"];
   filters: Record<string, unknown>;
 }) {
   const t = useTranslations("search.saved");
   const tc = useTranslations("common");
   const [name, setName] = useState(query.slice(0, 120));
-  const [cadence, setCadence] = useState<(typeof CADENCES)[number]>("daily");
+  const [cadence, setCadence] = useState<(typeof CADENCES)[number]>(
+    scope === "network" ? "none" : "daily",
+  );
   const save = useAction({
     mutationFn: () =>
       sendJson<Saved>("POST", "/v1/saved-searches", {
         name: name.trim(),
         query_text: query,
         filters,
-        scope: "own",
+        scope,
         alert: cadence,
       }),
     invalidate: [["saved-searches"]],
@@ -145,7 +156,11 @@ export function SaveSearchDialog({
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={t("saveTitle")} description={t("saveHint")} closeLabel={tc("close")}>
+      <DialogContent
+        title={t("saveTitle")}
+        description={t(scope === "network" ? "networkOnly" : "saveHint")}
+        closeLabel={tc("close")}
+      >
         <form onSubmit={submit} className="flex flex-col gap-4">
           <Field label={t("name")} htmlFor="saved-name" required>
             <Input
@@ -156,7 +171,7 @@ export function SaveSearchDialog({
               required
             />
           </Field>
-          <fieldset>
+          <fieldset hidden={scope === "network"} disabled={scope === "network"}>
             <legend className="mb-1.5 text-sm font-medium">{t("alert")}</legend>
             <RadioGroup
               value={cadence}
