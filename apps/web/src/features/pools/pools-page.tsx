@@ -7,7 +7,7 @@ import { Card } from "@resana/ui/card";
 import { EmptyState, Skeleton } from "@resana/ui/feedback";
 import { Bot, Lock, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 
 import { CollectionIntro, CollectionReview } from "@/components/product-scene";
 import { PageHeader } from "@/components/page-header";
@@ -35,6 +35,11 @@ export function PoolsPage({ copilot = null }: { copilot?: string | null }) {
   const coreOrg = org && shared.data?.org_id === org.id ? shared.data.shared_org_id : null;
   const pools = usePools();
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  function openForm(event: MouseEvent<HTMLButtonElement>) {
+    opener.current = event.currentTarget;
+    setOpen(true);
+  }
   const fa = f.locale === "fa";
   const [filters, setFilters] = useState<Record<string, string>>({});
   const update = (key: string, value: string) =>
@@ -89,6 +94,7 @@ export function PoolsPage({ copilot = null }: { copilot?: string | null }) {
     mutationFn: (draft: object) => sendJson<Schemas["PoolOut"]>("POST", "/v1/pools", draft),
     invalidate: [["pools"]],
     onSuccess: (pool) => {
+      opener.current = null;
       setOpen(false);
       router.push(`/pools/${pool.id}`);
     },
@@ -104,7 +110,7 @@ export function PoolsPage({ copilot = null }: { copilot?: string | null }) {
             atLeast("recruiter") ? (
               <>
                 <CollectionReview endpoint={copilot} org={coreOrg} locale={f.locale} />
-                <Button variant="primary" onClick={() => setOpen(true)}>
+                <Button variant="primary" onClick={openForm}>
                   <Plus aria-hidden />
                   {t("new")}
                 </Button>
@@ -200,7 +206,7 @@ export function PoolsPage({ copilot = null }: { copilot?: string | null }) {
           description={t("emptyBody")}
           action={
             atLeast("recruiter") ? (
-              <Button variant="primary" onClick={() => setOpen(true)}>
+              <Button variant="primary" onClick={openForm}>
                 <Plus aria-hidden />
                 {t("new")}
               </Button>
@@ -249,6 +255,7 @@ export function PoolsPage({ copilot = null }: { copilot?: string | null }) {
         <PoolForm
           open={open}
           onOpenChange={setOpen}
+          returnFocus={opener}
           title={t("new")}
           pending={create.isPending}
           onSubmit={(d) => create.mutate(d)}

@@ -25,7 +25,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Confirm } from "@/components/data/confirm";
 import { ExportDialog } from "@/components/data/export-dialog";
@@ -61,6 +61,7 @@ export function PoolDetail({ id }: { id: string }) {
   const memberName = useMemberName();
   const { atLeast, isAdmin } = useSession();
   const canWrite = atLeast("recruiter");
+  const actions = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<null | "edit" | "delete" | "export">(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const [view, setView] = useState<"list" | "board">("list");
@@ -192,7 +193,7 @@ export function PoolDetail({ id }: { id: string }) {
             </Link>
             <Menu>
               <MenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={tc("actions")}>
+                <Button ref={actions} variant="ghost" size="icon" aria-label={tc("actions")}>
                   <MoreHorizontal aria-hidden />
                 </Button>
               </MenuTrigger>
@@ -401,6 +402,7 @@ export function PoolDetail({ id }: { id: string }) {
         <PoolForm
           open
           onOpenChange={() => setDialog(null)}
+          returnFocus={actions}
           initial={p}
           title={t("edit")}
           pending={edit.isPending}

@@ -7,7 +7,7 @@ import { Input, Textarea } from "@resana/ui/input";
 import { RadioCard, RadioGroup, Switch } from "@resana/ui/toggles";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type RefObject, useState } from "react";
 
 import type { Schemas } from "@/lib/api/client";
 
@@ -21,6 +21,7 @@ export type PoolDraft = {
 export function PoolForm({
   open,
   onOpenChange,
+  returnFocus,
   initial,
   title,
   pending,
@@ -28,6 +29,7 @@ export function PoolForm({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  returnFocus: RefObject<HTMLButtonElement | null>;
   initial?: Schemas["PoolOut"];
   title: string;
   pending?: boolean;
@@ -47,7 +49,16 @@ export function PoolForm({
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title} closeLabel={tc("close")}>
+      <DialogContent
+        title={title}
+        closeLabel={tc("close")}
+        onCloseAutoFocus={(event) => {
+          const button = returnFocus.current;
+          if (!button?.isConnected || button.disabled) return;
+          event.preventDefault();
+          if (document.activeElement === document.body) button.focus();
+        }}
+      >
         <form onSubmit={submit} className="flex flex-col gap-4">
           <Field label={t("name")} htmlFor="pool-name" required>
             <Input
