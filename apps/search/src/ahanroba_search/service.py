@@ -569,14 +569,24 @@ async def page(
 
 
 async def count_matching(
-    services: Services, tenant_id: str, query: str, filters: dict[str, Any], since: str | None
+    services: Services,
+    tenant_id: str,
+    query: str,
+    filters: dict[str, Any],
+    since: str | None,
+    *,
+    restrict_ids: list[str] | None = None,
 ) -> int:
     _check_sensitive(query, filters, [])
+    if restrict_ids == [] or (
+        restrict_ids is None and (filters.get("pool_id") or filters.get("tag_ids"))
+    ):
+        return 0
     parsed = await parse(services, query, tenant_id, "en")
     merged = merge_filters(parsed.filters, filters, use_parsed=not filters)
     data = {**filters, **merged}
     if since:
         data["created_after"] = since
     req = SearchRequest(tenant_id=tenant_id, user_id="system", query=query, filters=data)
-    ranked, _ = await _own(services, req, parsed, Filters.from_dict(data))
+    ranked, _ = await _own(services, req, parsed, Filters.from_dict(data, restrict_ids))
     return len(ranked)

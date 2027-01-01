@@ -84,7 +84,7 @@ async def test_recovery_pages_and_scheduled_events_agree(
         assert (await client.get(BASE, params=params)).status_code == 401
         assert (await client.get(BASE, params=params, headers=HEADER)).status_code == 403
         monkeypatch.setattr(Verifier, "verify", as_service)
-        ids = []
+        ids: list[str] = []
         while True:
             response = await client.get(BASE, params=params, headers=HEADER)
             assert response.status_code == 200, response.text

@@ -20,7 +20,7 @@ async def run(services: Services, now: datetime | None = None) -> dict[str, Any]
             "GET", "/internal/v1/saved-searches", params={"alert": cadence}
         )
         for saved in body.get("items", []):
-            if saved.get("scope") == "network":
+            if saved.get("scope") == "network" or not saved.get("revision"):
                 continue
             checked += 1
             try:
@@ -30,20 +30,23 @@ async def run(services: Services, now: datetime | None = None) -> dict[str, Any]
                     saved.get("query_text") or "",
                     dict(saved.get("filters") or {}),
                     saved.get("last_alert_at"),
+                    restrict_ids=saved.get("restrict_ids"),
                 )
             except SensitiveRejected:
                 log.warning("saved_search_sensitive", saved_search_id=saved["id"])
                 continue
-            await services.api.call(
+            result = await services.api.call(
                 "POST",
                 "/internal/v1/saved-searches/alerted",
                 json={
                     "tenant_id": saved["tenant_id"],
                     "saved_search_id": saved["id"],
                     "count": count,
+                    "revision": saved["revision"],
                 },
             )
-            alerted += 1 if count else 0
+            if count and result.get("ok"):
+                alerted += 1
     return {"checked": checked, "alerted": alerted}
 
 

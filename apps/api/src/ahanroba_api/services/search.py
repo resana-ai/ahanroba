@@ -3,14 +3,16 @@ from typing import Any
 
 import httpx
 from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ahanroba_api.context import Ctx
-from ahanroba_api.domain.enums import RequestStatus, SearchScope
+from ahanroba_api.domain.enums import PoolVisibility, RequestStatus, SearchScope
 from ahanroba_api.domain.records import matches_off_limits
 from ahanroba_api.domain.roles import Action
 from ahanroba_api.models import (
     NetworkContactRequest,
     NetworkView,
+    Pool,
     PoolMembership,
     TalentRecord,
     TalentTag,
@@ -88,27 +90,31 @@ async def _call(
     return result
 
 
-async def _restrict_ids(ctx: Ctx, filters: dict[str, Any]) -> list[str] | None:
+async def restricted_talent_ids(
+    session: AsyncSession, tenant_id: str, user_id: str, filters: dict[str, Any]
+) -> list[str] | None:
     restrict: set[str] | None = None
-    if filters.get("pool_id"):
-        ids = set(
-            (
-                await ctx.session.scalars(
-                    select(PoolMembership.talent_ref).where(
-                        PoolMembership.pool_id == filters["pool_id"]
-                    )
-                )
-            ).all()
+    if pool_id := filters.get("pool_id"):
+        if not isinstance(pool_id, str):
+            return []
+        members = (
+            select(PoolMembership.talent_ref)
+            .join(Pool, Pool.id == PoolMembership.pool_id)
+            .where(
+                PoolMembership.tenant_id == tenant_id,
+                Pool.tenant_id == tenant_id,
+                Pool.id == pool_id,
+                or_(Pool.visibility == PoolVisibility.TEAM, Pool.owner_id == user_id),
+            )
         )
-        restrict = ids
-    if filters.get("tag_ids"):
-        ids = set(
-            (
-                await ctx.session.scalars(
-                    select(TalentTag.talent_id).where(TalentTag.tag_id.in_(filters["tag_ids"]))
-                )
-            ).all()
+        restrict = set(await session.scalars(members))
+    if tag_ids := filters.get("tag_ids"):
+        if not isinstance(tag_ids, list) or not all(isinstance(t, str) for t in tag_ids):
+            return []
+        tagged = select(TalentTag.talent_id).where(
+            TalentTag.tenant_id == tenant_id, TalentTag.tag_id.in_(tag_ids)
         )
+        ids = set(await session.scalars(tagged))
         restrict = ids if restrict is None else restrict & ids
     return sorted(restrict) if restrict is not None else None
 
@@ -243,7 +249,7 @@ async def search(ctx: Ctx, body: SearchIn) -> tuple[SearchOut, LimitState]:
         "filters": filters,
         "use_parsed": body.use_parsed,
         "limit": body.limit,
-        "restrict_ids": await _restrict_ids(ctx, filters),
+        "restrict_ids": await restricted_talent_ids(ctx.session, ctx.org_id, ctx.user_id, filters),
         "locale": ctx.lang,
     }
     raw = await _call(ctx, "POST", "/internal/v1/search", payload)

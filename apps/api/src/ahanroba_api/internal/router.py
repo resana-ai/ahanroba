@@ -1,3 +1,4 @@
+import json
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -59,7 +60,9 @@ from ahanroba_api.services.core import (
     record_capacity,
 )
 from ahanroba_api.services.mission_recovery import ready_for_retry
+from ahanroba_api.services.search import restricted_talent_ids
 from ahanroba_api.services.talent import off_limits_names, sources_for
+from ahanroba_common.crypto import body_hash
 from ahanroba_common.errors import Problem
 from ahanroba_common.events import ShortlistReady, ShortlistSources, TalentImported, Topics
 from ahanroba_common.ids import new_id
@@ -926,35 +929,45 @@ async def finalize_mission(
         return {"status": m.status, "approval_request_id": approval_id}
 
 
+async def _alert_snapshot(session: AsyncSession, saved: SavedSearch) -> dict[str, Any]:
+    restrict_ids = await restricted_talent_ids(
+        session, saved.tenant_id, saved.owner_id, saved.filters
+    )
+    data = {
+        "id": saved.id,
+        "tenant_id": saved.tenant_id,
+        "owner_id": saved.owner_id,
+        "name": saved.name,
+        "query_text": saved.query_text,
+        "filters": saved.filters,
+        "scope": saved.scope,
+        "alert": saved.alert,
+        "last_alert_at": saved.last_alert_at.isoformat() if saved.last_alert_at else None,
+        "updated_at": saved.updated_at.isoformat(),
+        "restrict_ids": restrict_ids,
+    }
+    return {**data, "revision": body_hash(json.dumps(data, sort_keys=True).encode())}
+
+
 @router.get("/saved-searches")
 async def saved_searches(
     services: ServicesDep, _: ServiceDep, alert: Annotated[str, Query()]
 ) -> dict[str, Any]:
     async with tenant_session(services.sessionmaker, None) as session:
-        rows = (await session.scalars(select(SavedSearch).where(SavedSearch.alert == alert))).all()
-        return {
-            "items": [
-                {
-                    "id": s.id,
-                    "tenant_id": s.tenant_id,
-                    "owner_id": s.owner_id,
-                    "name": s.name,
-                    "query_text": s.query_text,
-                    "filters": s.filters,
-                    "scope": s.scope,
-                    "last_alert_at": s.last_alert_at.isoformat() if s.last_alert_at else None,
-                }
-                for s in rows
-            ]
-        }
+        rows = await session.scalars(
+            select(SavedSearch).where(SavedSearch.alert == alert, SavedSearch.scope != "network")
+        )
+        return {"items": [await _alert_snapshot(session, s) for s in rows]}
 
 
 @router.post("/saved-searches/alerted")
 async def alerted(body: AlertRunIn, services: ServicesDep, _: ServiceDep) -> dict[str, Any]:
     async with scoped(services, body.tenant_id) as session:
-        s = await session.get(SavedSearch, body.saved_search_id)
-        if s is None:
-            raise Problem(404, "not-found")
+        s = await session.get(SavedSearch, body.saved_search_id, with_for_update=True)
+        if s is None or s.alert not in {"daily", "weekly"} or s.scope == "network":
+            return {"ok": False}
+        if (await _alert_snapshot(session, s))["revision"] != body.revision:
+            return {"ok": False}
         s.last_alert_at = now()
         s.last_alert_count = body.count
         if body.count:

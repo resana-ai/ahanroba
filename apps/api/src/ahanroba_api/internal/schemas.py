@@ -64,4 +64,5 @@ class ScreenIn(Tenant):
 
 class AlertRunIn(Tenant):
     saved_search_id: str
-    count: int
+    count: int = Field(ge=0)
+    revision: str | None = None
