@@ -571,8 +571,9 @@ async def page(
 async def count_matching(
     services: Services, tenant_id: str, query: str, filters: dict[str, Any], since: str | None
 ) -> int:
+    _check_sensitive(query, filters, [])
     parsed = await parse(services, query, tenant_id, "en")
-    merged = merge_filters(parsed.filters, filters, True)
+    merged = merge_filters(parsed.filters, filters, use_parsed=not filters)
     data = {**filters, **merged}
     if since:
         data["created_after"] = since
