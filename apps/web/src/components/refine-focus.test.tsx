@@ -1,3 +1,4 @@
+import { Profiler } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RefineFor, RefineText } from "@resana/ui/refine";
@@ -38,12 +39,20 @@ function begin(locale: keyof typeof labels = "en") {
   });
   const fetcher = vi.fn<(url: string, options: RequestInit) => typeof done>(() => done);
   vi.stubGlobal("fetch", fetcher);
+  // Record the first commit, before passive effects can hide a lost handoff.
+  const reviewFocus: boolean[] = [];
+  function observeReview() {
+    const review = document.querySelector("[data-refine-review]");
+    if (review) reviewFocus.push(document.activeElement === review);
+  }
   render(
     <form>
       <fieldset>
         <textarea name="about" defaultValue={text.from} />
       </fieldset>
-      <RefineFor target="about" product="masir" surface="week.reflection" locale={locale} />
+      <Profiler id="review" onRender={observeReview}>
+        <RefineFor target="about" product="masir" surface="week.reflection" locale={locale} />
+      </Profiler>
       <input aria-label="Other input" />
     </form>,
   );
@@ -59,7 +68,7 @@ function begin(locale: keyof typeof labels = "en") {
       ),
     );
   };
-  return { field, opener, panel: screen.getByRole("region"), signal, reply };
+  return { field, opener, panel: screen.getByRole("region"), signal, reply, reviewFocus };
 }
 
 afterEach(() => {
@@ -84,10 +93,11 @@ it.each(["en", "fa"] as const)(
 it.each(["en", "fa"] as const)(
   "preserves review, acceptance and undo focus in %s",
   async (locale) => {
-    const { field, reply } = begin(locale);
+    const { field, reply, reviewFocus } = begin(locale);
     const text = labels[locale];
     reply();
     const use = await screen.findByRole("button", { name: text.use });
+    expect(reviewFocus[0]).toBe(true);
     await waitFor(() => expect(document.activeElement).toBe(use.closest('[role="status"]')));
     expect(field.value).toBe(text.from);
     click(text.use);
