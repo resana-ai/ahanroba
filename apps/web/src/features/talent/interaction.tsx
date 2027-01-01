@@ -9,15 +9,10 @@ import { CalendarCheck, Check, NotebookPen, PhoneCall, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
-import { type Schemas, sendJson } from "@/lib/api/client";
-import { useAction } from "@/lib/use-api";
 import { DateTimeField } from "@/components/date-field";
-
-function localNow(): string {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return now.toISOString().slice(0, 16);
-}
+import { type Schemas, sendJson } from "@/lib/api/client";
+import { tehranInstant, tehranMinute } from "@/lib/tehran-time";
+import { useAction } from "@/lib/use-api";
 
 const KINDS = [
   { value: "call", icon: PhoneCall },
@@ -38,22 +33,25 @@ export function InteractionDialog({
   const tt = useTranslations("timeline");
   const tc = useTranslations("common");
   const [kind, setKind] = useState<"call" | "meeting" | "note">("call");
-  const [occurredAt, setOccurredAt] = useState(localNow);
+  const [occurredAt, setOccurredAt] = useState(() => tehranMinute());
   const [summary, setSummary] = useState("");
   const [withTask, setWithTask] = useState(false);
   const [taskTitle, setTaskTitle] = useState("");
   const [dueAt, setDueAt] = useState("");
+  const occurred = tehranInstant(occurredAt);
+  const due = tehranInstant(dueAt);
+  const valid = !!summary.trim() && !!occurred && (!withTask || !!due);
   const save = useAction({
     mutationFn: () =>
       sendJson<Schemas["InteractionOut"]>("POST", `/v1/talent/${id}/interactions`, {
         kind,
-        occurred_at: new Date(occurredAt).toISOString(),
+        occurred_at: occurred,
         summary: summary.trim(),
         next_task:
-          withTask && dueAt
+          withTask && due
             ? {
                 kind: "follow_up",
-                due_at: new Date(dueAt).toISOString(),
+                due_at: due,
                 title: taskTitle.trim() || null,
               }
             : null,
@@ -64,7 +62,7 @@ export function InteractionDialog({
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (summary.trim()) save.mutate(undefined);
+    if (valid && !save.isPending) save.mutate(undefined);
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -85,7 +83,12 @@ export function InteractionDialog({
               ))}
             </RadioGroup>
           </fieldset>
-          <Field label={t("occurredAt")} htmlFor="ix-at">
+          <Field
+            label={t("occurredAt")}
+            htmlFor="ix-at"
+            hint={tc("tehranTime")}
+            error={!occurred && tc("invalidTime")}
+          >
             <DateTimeField
               id="ix-at"
               value={occurredAt}
@@ -117,7 +120,13 @@ export function InteractionDialog({
                   maxLength={300}
                 />
               </Field>
-              <Field label={t("dueAt")} htmlFor="ix-due" required>
+              <Field
+                label={t("dueAt")}
+                htmlFor="ix-due"
+                hint={tc("tehranTime")}
+                error={dueAt && !due && tc("invalidTime")}
+                required
+              >
                 <DateTimeField id="ix-due" value={dueAt} onChange={setDueAt} clearable={false} />
               </Field>
             </div>
@@ -127,11 +136,7 @@ export function InteractionDialog({
               <X aria-hidden />
               {tc("cancel")}
             </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!summary.trim() || save.isPending || (withTask && !dueAt)}
-            >
+            <Button type="submit" variant="primary" disabled={!valid || save.isPending}>
               <Check aria-hidden />
               {tc("save")}
             </Button>

@@ -20,6 +20,7 @@ import { useSession } from "@/components/shell/session-context";
 import { Link } from "@/i18n/navigation";
 import { getJson, qs } from "@/lib/api/client";
 import { useFormat } from "@/lib/format";
+import { reportRange, tehranDay } from "@/lib/tehran-time";
 
 import { type FreshnessData, FreshnessReport } from "./freshness";
 
@@ -71,12 +72,6 @@ type Report<T> = {
   items: T[];
   totals?: Funnel;
 };
-
-function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
 
 function Bar({
   value,
@@ -400,13 +395,10 @@ export function ReportsPage() {
   const [kind, setKind] = useState<Kind>(
     KINDS.includes(requested as Kind) ? (requested as Kind) : "campaigns",
   );
-  const [from, setFrom] = useState(daysAgo(90));
-  const [to, setTo] = useState(daysAgo(0));
+  const [from, setFrom] = useState(() => tehranDay(90));
+  const [to, setTo] = useState(() => tehranDay());
   const snapshot = kind === "freshness";
-  const range = {
-    from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
-    to: to ? new Date(`${to}T23:59:59`).toISOString() : undefined,
-  };
+  const range = reportRange(from, to);
   const report = useQuery({
     queryKey: ["report", kind, snapshot ? null : range],
     queryFn: async () =>
@@ -451,13 +443,14 @@ export function ReportsPage() {
             {freshness ? t("freshness.asOf", { when: f.date(freshness.as_of, true) }) : null}
           </p>
         ) : (
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <Field label={t("from")} htmlFor="rep-from">
               <DateField id="rep-from" value={from} max={to} onChange={setFrom} />
             </Field>
             <Field label={t("to")} htmlFor="rep-to">
               <DateField id="rep-to" value={to} min={from} onChange={setTo} />
             </Field>
+            <span className="text-muted text-xs">{tc("tehranTime")}</span>
           </div>
         )}
       </div>

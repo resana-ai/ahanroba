@@ -6,6 +6,8 @@
   },
   "common": {
     "save": "Save",
+    "tehranTime": "Tehran time",
+    "invalidTime": "This time does not exist in Tehran on that day. Choose another time.",
     "saved": "Saved",
     "cancel": "Cancel",
     "close": "Close",

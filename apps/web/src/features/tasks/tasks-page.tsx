@@ -35,6 +35,7 @@ import { getJson, qs, type Schemas, sendJson } from "@/lib/api/client";
 import { useFormat } from "@/lib/format";
 import { useMemberName, useMembers } from "@/lib/members";
 import { type Page, usePaged } from "@/lib/paged";
+import { tehranInstant } from "@/lib/tehran-time";
 import { useAction } from "@/lib/use-api";
 
 type Task = Schemas["TaskOut"];
@@ -58,12 +59,14 @@ function NewTaskDialog({
   const [kind, setKind] = useState<(typeof KINDS)[number]>("follow_up");
   const [due, setDue] = useState("");
   const [assignee, setAssignee] = useState(user.sub);
+  const dueAt = tehranInstant(due);
+  const valid = !!title.trim() && (!due || !!dueAt);
   const create = useAction({
     mutationFn: () =>
       sendJson<Task>("POST", "/v1/tasks", {
         title: title.trim(),
         kind,
-        due_at: due ? new Date(due).toISOString() : null,
+        due_at: dueAt,
         assignee_id: assignee,
       }),
     invalidate: [["tasks"]],
@@ -72,7 +75,7 @@ function NewTaskDialog({
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (title.trim()) create.mutate(undefined);
+    if (valid && !create.isPending) create.mutate(undefined);
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -103,7 +106,12 @@ function NewTaskDialog({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label={t("due")} htmlFor="task-due">
+            <Field
+              label={t("due")}
+              htmlFor="task-due"
+              hint={tc("tehranTime")}
+              error={due && !dueAt && tc("invalidTime")}
+            >
               <DateTimeField id="task-due" value={due} onChange={setDue} />
             </Field>
           </div>
@@ -126,7 +134,7 @@ function NewTaskDialog({
               <X aria-hidden />
               {tc("cancel")}
             </Button>
-            <Button type="submit" variant="primary" disabled={!title.trim() || create.isPending}>
+            <Button type="submit" variant="primary" disabled={!valid || create.isPending}>
               <Plus aria-hidden />
               {tc("create")}
             </Button>
