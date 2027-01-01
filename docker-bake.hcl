@@ -1,3 +1,4 @@
+variable "NATIVE_BY_DIGEST" { default = "false" }
 variable "TAG" { default = "dev" }
 variable "REGISTRY" { default = "ghcr.io/resana-ai/ahanroba" }
 variable "MIRROR" { default = "docker.io" }
@@ -45,7 +46,7 @@ target "web" {
   inherits   = ["_common"]
   dockerfile = "deploy/docker/next.Dockerfile"
   args       = { APP = "web" }
-  tags       = ["${REGISTRY}/web:${TAG}"]
+  tags       = NATIVE_BY_DIGEST == "true" ? [] : ["${REGISTRY}/web:${TAG}"]
 }
 
 target "core" {
