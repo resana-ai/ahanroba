@@ -14,9 +14,10 @@ from ahanroba_api.models import Campaign, ContactPreference, Enrollment, Reply, 
 from ahanroba_common.ids import new_id
 from ahanroba_common.jalali import from_jalali
 
-from .test_every_tool import ORG, world
 from .test_every_tool import app as app
+from .test_every_tool import world
 
+ORG = "org_absence_review"
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 NAMED = "از ۷ آبان ۱۴۰۸ به دفتر بازمی‌گردم."
 
@@ -50,7 +51,7 @@ async def test_inbox_review_and_resume_on_exact_return_only(
     monkeypatch.setattr(services.platform, "chat_json", chat)
     monkeypatch.setattr(services.platform, "resume_enrollment", resume)
     monkeypatch.setattr(services.platform, "stop_enrollment", stop)
-    record = await world(sessions, "pause_campaign")
+    record = await world(sessions, "pause_campaign", org=ORG)
     enrollment = new_id("enr")
     sequence, recipient = new_id("seq"), new_id("enr")
     event = {"message_id": new_id("msg"), "enrollment_ref": enrollment, "kind": kind}
@@ -102,7 +103,7 @@ async def test_explicit_opt_out_wins_over_header_and_named_date(
     chat = AsyncMock()
     monkeypatch.setattr(services.platform, "get_message", message)
     monkeypatch.setattr(services.platform, "chat_json", chat)
-    record = await world(sessions, "list_campaigns")
+    record = await world(sessions, "list_campaigns", org=ORG)
     talent = record["talent_id"]
     event = {"message_id": new_id("msg"), "ref": talent, "kind": "auto_reply"}
     async with tenant_session(sessions, ORG) as db:

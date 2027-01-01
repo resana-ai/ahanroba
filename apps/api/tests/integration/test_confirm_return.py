@@ -24,10 +24,11 @@ from ahanroba_api.services import core
 from ahanroba_common.ids import new_id
 from ahanroba_common.platform import CoreUnavailable
 
-from .test_every_tool import ORG, OWNER, SCOPES, Verifier, world
+from .test_every_tool import OWNER, SCOPES, Verifier, world
 from .test_every_tool import app as app
 from .test_match_review import headers
 
+ORG = "org_confirm_return"
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 type Sessions = async_sessionmaker[AsyncSession]
 TODAY = datetime(2029, 10, 10, 8, tzinfo=UTC)
@@ -54,7 +55,7 @@ def resume(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
 
 
 async def pending(sessions: Sessions, *, blocked: str = "") -> tuple[str, str]:
-    ids = await world(sessions, "pause_campaign")
+    ids = await world(sessions, "pause_campaign", org=ORG)
     talent = ids["talent_id"]
     enrollment = new_id("enr")
     reply = new_id("rep")
@@ -125,19 +126,19 @@ async def test_confirmation_records_one_decision_and_replays(
 ) -> None:
     rid, eid = await pending(sessions)
     path = f"/v1/inbox/{rid}"
-    key = headers()
+    key = headers(ORG)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        before = (await client.get(path, headers=headers())).json()
+        before = (await client.get(path, headers=headers(ORG))).json()
         assert before["needs_review"]
         assert before["confirmed_return_date"] is None
         assert before["return_window"] == {"first": "2029-10-11", "last": "2030-02-07"}
         same = await client.post(
-            f"{path}/classify", headers=headers(), json={"reply_class": "auto_reply"}
+            f"{path}/classify", headers=headers(ORG), json={"reply_class": "auto_reply"}
         )
         assert same.status_code == 409
         delegated = await client.post(
             f"{path}/confirm-return",
-            headers={**headers(), "authorization": "Bearer agent"},
+            headers={**headers(ORG), "authorization": "Bearer agent"},
             json=CHOICE,
         )
         assert delegated.status_code == 403
@@ -151,10 +152,10 @@ async def test_confirmation_records_one_decision_and_replays(
         assert replay.headers["Idempotent-Replayed"] == "true"
         assert replay.json() == CHOICE
         other = await client.post(
-            f"{path}/confirm-return", headers=headers(), json={"return_date": "2029-10-30"}
+            f"{path}/confirm-return", headers=headers(ORG), json={"return_date": "2029-10-30"}
         )
         assert other.status_code == 409
-        after = (await client.get(path, headers=headers())).json()
+        after = (await client.get(path, headers=headers(ORG))).json()
         assert after["confirmed_return_date"] == CHOICE["return_date"]
         assert after["return_window"] is None
         assert not after["needs_review"]
@@ -164,7 +165,7 @@ async def test_confirmation_records_one_decision_and_replays(
         assert after["body"] == before["body"]
         queue = await client.get(
             "/v1/inbox",
-            headers=headers(),
+            headers=headers(ORG),
             params={"class": "needs_review", "campaign_id": after["campaign_id"]},
         )
         assert queue.json()["items"] == []
@@ -199,11 +200,11 @@ async def test_reject_bad_dates_and_keep_review_open_until_core_confirms(
     path = f"/v1/inbox/{rid}/confirm-return"
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         for day in (None, "", 0, "2029-02-29", "2029-10-11T00:00:00", "2029-10-10", "2030-02-08"):
-            response = await client.post(path, headers=headers(), json={"return_date": day})
+            response = await client.post(path, headers=headers(ORG), json={"return_date": day})
             assert response.status_code == 422
         resume.assert_not_awaited()
         resume.side_effect = [CoreUnavailable("resume"), None]
-        key = headers()
+        key = headers(ORG)
         assert (await client.post(path, headers=key, json=CHOICE)).status_code == 503
         async with tenant_session(sessions, ORG) as db:
             reply = await db.get_one(Reply, rid)
@@ -226,7 +227,9 @@ async def test_an_existing_later_step_cannot_be_brought_forward(
         (await db.get_one(Enrollment, eid)).next_step_at = later
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         result = await client.post(
-            f"/v1/inbox/{rid}/confirm-return", headers=headers(), json={"return_date": "2029-10-11"}
+            f"/v1/inbox/{rid}/confirm-return",
+            headers=headers(ORG),
+            json={"return_date": "2029-10-11"},
         )
         assert result.status_code == 200
     assert resume.await_args is not None
@@ -246,7 +249,7 @@ async def test_confirmation_never_reactivates_a_blocked_or_stale_enrollment(
     rid, eid = await pending(sessions, blocked=blocked)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         result = await client.post(
-            f"/v1/inbox/{rid}/confirm-return", headers=headers(), json=CHOICE
+            f"/v1/inbox/{rid}/confirm-return", headers=headers(ORG), json=CHOICE
         )
         assert result.status_code == status
     resume.assert_not_awaited()
