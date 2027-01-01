@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import ConfigDict, Field, StrictBool, model_validator
+from pydantic import ConfigDict, Field, StrictBool, field_validator, model_validator
 
 from ahanroba_api.domain import files
 from ahanroba_api.domain.enums import (
@@ -636,8 +636,27 @@ class ReplyOut(Schema):
     handled: bool
 
 
+class ReturnWindow(Schema):
+    first: date
+    last: date
+
+
+class ConfirmReturn(Schema):
+    model_config = ConfigDict(extra="forbid")
+    return_date: IsoDate = Field(description="Confirmed day of return, within the thread's window.")
+
+    @field_validator("return_date", mode="before")
+    @classmethod
+    def _date_only(cls, value: object) -> object:
+        if isinstance(value, str) and len(value) != 10:
+            raise ValueError("Use YYYY-MM-DD without a time")
+        return value
+
+
 class ReplyThread(ReplyOut):
     outbound: list[dict[str, Any]] = Field(default_factory=list)
+    confirmed_return_date: date | None = None
+    return_window: ReturnWindow | None = None
 
 
 class ClassifyIn(Schema):

@@ -29,6 +29,7 @@ from ahanroba_api.schemas.work import (
     CampaignPatch,
     CampaignStats,
     ClassifyIn,
+    ConfirmReturn,
     DecisionIn,
     EnrollmentOut,
     LaunchIn,
@@ -324,6 +325,12 @@ async def reply(reply_id: str, ctx: InboxRead) -> ReplyThread:
 @router.post("/inbox/{reply_id}/classify", tags=["inbox"], dependencies=[Idem])
 async def classify(reply_id: str, body: ClassifyIn, ctx: InboxWrite) -> ReplyOut:
     return await inbox_svc.reclassify(ctx, reply_id, body)
+
+
+@router.post("/inbox/{reply_id}/confirm-return", tags=["inbox"], dependencies=[Idem])
+async def confirm_return(reply_id: str, body: ConfirmReturn, ctx: InboxWrite) -> ConfirmReturn:
+    """Confirm an auto-reply's return date on the person's existing active sequence."""
+    return await inbox_svc.confirm_return(ctx, reply_id, body)
 
 
 @router.post("/inbox/{reply_id}/assign", tags=["inbox"], dependencies=[Idem])

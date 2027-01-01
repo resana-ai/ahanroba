@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -161,6 +161,7 @@ class Reply(Base, TenantMixin):
     needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
     human_override: Mapped[str | None] = mapped_column(String(20))
     snooze_until: Mapped[datetime | None]
+    confirmed_return_date: Mapped[date | None]
     body: Mapped[str | None] = mapped_column(Text)
     assignee_id: Mapped[str | None] = mapped_column(String(64))
     handled: Mapped[bool] = mapped_column(Boolean, default=False)

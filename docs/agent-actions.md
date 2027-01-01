@@ -113,6 +113,7 @@ Tools: 68.
 | `GET /inbox/{reply_id}` | `open_person_step` | read |
 | `POST /inbox/{reply_id}/assign` | `open_person_step` | read |
 | `POST /inbox/{reply_id}/classify` | `open_person_step` | read |
+| `POST /inbox/{reply_id}/confirm-return` | `open_person_step` | read |
 | `GET /kadr/jobs` | `list_kadr_jobs` | read |
 | `GET /me/settings` | `get_my_preferences` | read |
 | `PATCH /me/settings` | `open_person_step` | read |

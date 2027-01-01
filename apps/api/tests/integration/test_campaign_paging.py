@@ -133,7 +133,10 @@ async def test_campaign_filters_precede_pagination_and_match_tools(
                     },
                 },
             )
-            return rpc.json()["result"]
+            rpc.raise_for_status()
+            result = rpc.json()["result"]
+            assert isinstance(result, dict)
+            return result
 
         campaign = (await tool())["structuredContent"]
         assert [item["campaign_id"] for item in campaign["items"]] == [second["campaign_id"]]

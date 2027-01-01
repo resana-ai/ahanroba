@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, time, timedelta
+
 from sqlalchemy import and_, func, or_, select
 
 from ahanroba_api.campaigns import replies as replies_mod
@@ -7,14 +9,17 @@ from ahanroba_api.domain import texts
 from ahanroba_api.domain.contactability import allows_one_to_one
 from ahanroba_api.domain.enums import (
     CHANNEL_CONTACT,
+    CampaignGoal,
+    CampaignStatus,
     Channel,
     ContactState,
+    EnrollmentState,
     PreferenceSource,
     ReplyClass,
     TimelineKind,
 )
 from ahanroba_api.domain.records import preferred_name
-from ahanroba_api.domain.replies import Classification
+from ahanroba_api.domain.replies import Classification, has_unsubscribe_words
 from ahanroba_api.domain.roles import Action
 from ahanroba_api.models import (
     Campaign,
@@ -22,19 +27,29 @@ from ahanroba_api.models import (
     Enrollment,
     OutboundMessage,
     Reply,
+    Sender,
     TalentRecord,
 )
 from ahanroba_api.schemas.work import (
     ClassifyIn,
+    ConfirmReturn,
     DirectMessageIn,
     DirectMessageOut,
     ReplyOut,
     ReplyThread,
+    ReturnWindow,
 )
 from ahanroba_api.services import contactability as cty
+from ahanroba_api.services import core
 from ahanroba_api.services import stages as stages_svc
 from ahanroba_api.services import talent as talent_svc
-from ahanroba_api.services.core import add_timeline, audit, org_locale, require_outreach_allowed
+from ahanroba_api.services.core import (
+    add_timeline,
+    audit,
+    org_locale,
+    org_settings,
+    require_outreach_allowed,
+)
 from ahanroba_common.errors import Problem
 from ahanroba_common.ids import new_id
 from ahanroba_common.pagination import Page, decode_time_cursor, encode_cursor
@@ -118,6 +133,25 @@ async def list_replies(
     return Page(items=items, next_cursor=nxt, total=total)
 
 
+def _return_window(r: Reply) -> ReturnWindow | None:
+    if (
+        r.class_ != ReplyClass.AUTO_REPLY
+        or not r.needs_review
+        or r.handled
+        or r.human_override is not None
+        or r.confirmed_return_date is not None
+        or not r.campaign_id
+        or not r.enrollment_id
+        or has_unsubscribe_words(r.body or "")
+    ):
+        return None
+    today = core.now().date()
+    return ReturnWindow(
+        first=today + timedelta(days=1),
+        last=today + timedelta(days=replies_mod.MAX_OOO_DAYS),
+    )
+
+
 async def thread(ctx: Ctx, reply_id: str) -> ReplyThread:
     ctx.require(Action.CAMPAIGNS)
     row = (
@@ -170,8 +204,101 @@ async def thread(ctx: Ctx, reply_id: str) -> ReplyThread:
         ]
     audit(ctx.session, ctx.org_id, ctx.user_id, "reply.viewed", reply_id)
     return ReplyThread(
-        **_out(r, preferred_name(fa, en, ctx.lang), cname).model_dump(), outbound=outbound
+        **_out(r, preferred_name(fa, en, ctx.lang), cname).model_dump(),
+        outbound=outbound,
+        confirmed_return_date=r.confirmed_return_date,
+        return_window=_return_window(r),
     )
+
+
+async def _check_contact(ctx: Ctx, campaign: Campaign, enrollment: Enrollment) -> None:
+    tid = enrollment.talent_id
+    states = await cty.recompute(ctx.session, ctx.org_id, [tid])
+    verdict = states.get(tid, {}).get(enrollment.channel)
+    if verdict is None:
+        raise Problem(409, "contact-not-allowed")
+    if verdict.state == ContactState.ALLOWED or (
+        campaign.goal == CampaignGoal.RE_PERMISSION
+        and verdict.state == ContactState.RE_PERMISSION_ONLY
+    ):
+        return
+    # A recent enrollment counts against *another* campaign, not against its own next step.
+    if verdict.reason == "contacted_last_30_days":
+        settings, _ = await org_settings(ctx.session, ctx.org_id)
+        other = await ctx.session.scalar(
+            select(Enrollment.id).where(
+                Enrollment.talent_id == tid,
+                Enrollment.id != enrollment.id,
+                Enrollment.state != EnrollmentState.QUEUED,
+                Enrollment.enrolled_at > core.now() - timedelta(days=settings.frequency_cap_days),
+            )
+        )
+        if other is None:
+            return
+    raise Problem(409, "contact-not-allowed")
+
+
+async def confirm_return(ctx: Ctx, reply_id: str, body: ConfirmReturn) -> ConfirmReturn:
+    ctx.require(Action.CAMPAIGNS)
+    ctx.require_person()
+    r = await ctx.session.get(Reply, reply_id, with_for_update=True)
+    if r is None:
+        raise Problem(404, "not-found")
+    window = _return_window(r)
+    if not window or not r.campaign_id or not r.enrollment_id:
+        raise Problem(409, "invalid-state")
+    if not window.first <= body.return_date <= window.last:
+        raise Problem(422, "validation-error", field="return_date")
+    ctx.services.settings.require_sender()
+    await require_outreach_allowed(ctx.session, ctx.org_id)
+    campaign = await ctx.session.get(Campaign, r.campaign_id, with_for_update=True)
+    if not campaign or campaign.status != CampaignStatus.RUNNING or not campaign.core_sequence_id:
+        raise Problem(409, "invalid-state")
+    if campaign.sender_id:
+        sender = await ctx.session.get(Sender, campaign.sender_id)
+        if sender is None or sender.health == "suspended":
+            raise Problem(423, "sender-suspended")
+    e = await ctx.session.get(Enrollment, r.enrollment_id, with_for_update=True)
+    if (
+        not e
+        or e.state != EnrollmentState.ACTIVE
+        or e.stopped_reason
+        or not e.core_enrollment_id
+        or e.campaign_id != campaign.id
+        or e.talent_id != r.talent_id
+    ):
+        raise Problem(409, "invalid-state")
+    newer = await ctx.session.scalar(
+        select(Reply.id).where(
+            Reply.enrollment_id == e.id, Reply.id != r.id, Reply.received_at >= r.received_at
+        )
+    )
+    if newer:
+        raise Problem(409, "invalid-state")
+    await _check_contact(ctx, campaign, e)
+    due = datetime.combine(body.return_date, time(9), UTC)
+    if e.next_step_at and e.next_step_at > due:
+        due = e.next_step_at
+    try:
+        await ctx.services.platform.resume_enrollment(
+            campaign.core_sequence_id, e.core_enrollment_id, due.isoformat(), org_id=ctx.org_id
+        )
+    except (CoreError, CoreUnavailable) as exc:
+        raise Problem(503, "core-unavailable") from exc
+    e.next_step_at = due
+    r.confirmed_return_date = body.return_date
+    r.needs_review = False
+    r.handled = True
+    r.human_override = str(ReplyClass.AUTO_REPLY)
+    audit(
+        ctx.session,
+        ctx.org_id,
+        ctx.user_id,
+        "reply.return_confirmed",
+        reply_id,
+        return_date=body.return_date.isoformat(),
+    )
+    return body
 
 
 async def reclassify(ctx: Ctx, reply_id: str, body: ClassifyIn) -> ReplyOut:
@@ -181,6 +308,8 @@ async def reclassify(ctx: Ctx, reply_id: str, body: ClassifyIn) -> ReplyOut:
         raise Problem(404, "not-found")
     previous = ReplyClass(r.human_override or r.class_)
     new = ReplyClass(body.reply_class)
+    if new == ReplyClass.AUTO_REPLY and _return_window(r) is not None:
+        raise Problem(409, "invalid-state")
     r.human_override = str(new)
     r.handled = True
     audit(
@@ -205,9 +334,8 @@ async def reclassify(ctx: Ctx, reply_id: str, body: ClassifyIn) -> ReplyOut:
             )
         elif new in {ReplyClass.NOT_NOW, ReplyClass.NOT_INTERESTED}:
             from ahanroba_api.domain.replies import effects_for
-            from ahanroba_api.services.core import now
 
-            until = effects_for(c, now()).snooze_until
+            until = effects_for(c, core.now()).snooze_until
             if until:
                 await replies_mod.snooze(
                     ctx.session,

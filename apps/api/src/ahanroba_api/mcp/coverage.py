@@ -53,6 +53,7 @@ OTHER_TOOLS = {
     "POST /approvals/{approval_id}/decision": STEP,
     "GET /inbox/{reply_id}": STEP,
     "POST /inbox/{reply_id}/classify": STEP,
+    "POST /inbox/{reply_id}/confirm-return": STEP,
     "POST /inbox/{reply_id}/assign": STEP,
     "POST /talent/{talent_id}/messages": STEP,
     "GET /talent/{talent_id}/contacts": STEP,
