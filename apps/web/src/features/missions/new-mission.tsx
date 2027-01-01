@@ -17,6 +17,11 @@ import { ApiError, type Schemas, sendJson } from "@/lib/api/client";
 import { useFormat } from "@/lib/format";
 import { useAction } from "@/lib/use-api";
 
+function count(value: string) {
+  const digits = value.replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) % 16));
+  return /^[0-9]+$/.test(digits) ? Number(digits) : NaN;
+}
+
 export function NewMission() {
   const t = useTranslations("missions");
   const tc = useTranslations("common");
@@ -28,10 +33,14 @@ export function NewMission() {
   const [must, setMust] = useState<string[]>([]);
   const [nice, setNice] = useState<string[]>([]);
   const [offLimits, setOffLimits] = useState<string[]>([]);
-  const [target, setTarget] = useState(25);
+  const [targetText, setTargetText] = useState("25");
   const [own, setOwn] = useState(true);
   const [network, setNetwork] = useState(true);
-  const [maxAssessed, setMaxAssessed] = useState(200);
+  const [budgetText, setBudgetText] = useState("200");
+  const target = count(targetText);
+  const maxAssessed = count(budgetText);
+  const targetValid = target >= 10 && target <= 100;
+  const budgetValid = maxAssessed >= 10 && maxAssessed <= 2000;
   const [rejected, setRejected] = useState<string[] | null>(null);
   const create = useAction({
     mutationFn: () =>
@@ -55,10 +64,10 @@ export function NewMission() {
       }
     },
   });
-  const valid = brief.trim().length >= 10 && (own || network) && target >= 10 && target <= 100;
+  const valid = brief.trim().length >= 10 && (own || network) && targetValid && budgetValid;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (valid) create.mutate(undefined);
+    if (valid && !create.isPending) create.mutate(undefined);
   };
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
@@ -124,26 +133,36 @@ export function NewMission() {
         </Card>
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("targetCount")} htmlFor="m-target" hint={t("targetHint")}>
+            <Field
+              label={t("targetCount")}
+              htmlFor="m-target"
+              hint={t("targetHint")}
+              error={!targetValid && t("targetHint")}
+            >
               <Input
                 id="m-target"
-                type="number"
                 inputMode="numeric"
-                min={10}
-                max={100}
-                value={target}
-                onChange={(e) => setTarget(Number(e.target.value) || 0)}
+                required
+                aria-invalid={!targetValid}
+                aria-describedby="m-target-hint"
+                value={targetText}
+                onChange={(e) => setTargetText(e.target.value)}
               />
             </Field>
-            <Field label={t("maxAssessed")} htmlFor="m-budget" hint={t("maxAssessedHint")}>
+            <Field
+              label={t("maxAssessed")}
+              htmlFor="m-budget"
+              hint={t("maxAssessedHint")}
+              error={!budgetValid && <bdi dir="ltr">{f.digits("10–2000")}</bdi>}
+            >
               <Input
                 id="m-budget"
-                type="number"
                 inputMode="numeric"
-                min={10}
-                max={2000}
-                value={maxAssessed}
-                onChange={(e) => setMaxAssessed(Number(e.target.value) || 10)}
+                required
+                aria-invalid={!budgetValid}
+                aria-describedby="m-budget-hint"
+                value={budgetText}
+                onChange={(e) => setBudgetText(e.target.value)}
               />
             </Field>
           </div>
@@ -174,9 +193,11 @@ export function NewMission() {
             {t("start")}
           </Button>
         </div>
-        <p className="num text-muted text-center text-xs">
-          {t("budgetNote", { count: maxAssessed, formatted: f.n(maxAssessed) })}
-        </p>
+        {budgetValid && (
+          <p className="num text-muted text-center text-xs">
+            {t("budgetNote", { count: maxAssessed, formatted: f.n(maxAssessed) })}
+          </p>
+        )}
       </form>
     </div>
   );
