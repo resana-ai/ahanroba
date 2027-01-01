@@ -27,7 +27,7 @@ import { LoadMore } from "@/components/data/load-more";
 import { PageHeader } from "@/components/page-header";
 import { useSession } from "@/components/shell/session-context";
 import { Link } from "@/i18n/navigation";
-import { getJson, qs, type Schemas, sendJson } from "@/lib/api/client";
+import { ApiError, getJson, qs, type Schemas, sendJson } from "@/lib/api/client";
 import { useFormat } from "@/lib/format";
 import { useMemberName, useMembers } from "@/lib/members";
 import { type Page, usePaged } from "@/lib/paged";
@@ -83,6 +83,7 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
   const memberName = useMemberName();
   const { atLeast } = useSession();
   const [snooze, setSnooze] = useState("");
+  const [choice, setChoice] = useState({ date: "", key: "" });
   const thread = useQuery({
     queryKey: ["reply", id],
     queryFn: async () => (await getJson<Thread>(`/v1/inbox/${id}`)).data,
@@ -96,6 +97,19 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
     invalidate: [["inbox"], ["reply", id], ["tasks"]],
     success: t("reclassified"),
   });
+  const confirm = useAction({
+    mutationFn: async ({ date, key }: typeof choice) => {
+      const receipt = await sendJson<{ return_date: string }>(
+        "POST",
+        `/v1/inbox/${id}/confirm-return`,
+        { return_date: date },
+        { "Idempotency-Key": key },
+      );
+      if (receipt?.return_date !== date) throw new Error("Unconfirmed return date");
+      return receipt;
+    },
+    invalidate: [["inbox"], ["reply", id], ["campaign-enrollments", thread.data?.campaign_id]],
+  });
   const assign = useAction({
     mutationFn: (assignee: string) =>
       sendJson<Reply>("POST", `/v1/inbox/${id}/assign`, { assignee_id: assignee }),
@@ -107,6 +121,10 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
   const r = thread.data;
   const current = r.human_override ?? r.reply_class;
   const canWrite = atLeast("recruiter");
+  const confirmed = r.confirmed_return_date ?? confirm.data?.return_date;
+  const review = current === "auto_reply" && r.needs_review && !confirmed && r.return_window;
+  const busy = classify.isPending || confirm.isPending;
+  const returnError = confirm.error instanceof ApiError ? confirm.error.status : undefined;
   return (
     <Card className="flex h-full flex-col gap-4 p-5" aria-live="polite">
       <div className="flex items-start justify-between gap-3">
@@ -176,8 +194,55 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
           </div>
         </li>
       </ol>
+      {confirmed && current === "auto_reply" ? (
+        <p role="status" className="text-sm font-medium">
+          {t("returnConfirmed", { date: f.date(`${confirmed}T12:00:00`) })}
+        </p>
+      ) : null}
       {canWrite ? (
         <div className="border-line mt-auto flex flex-col gap-4 border-t pt-4">
+          {review ? (
+            <div className="bg-surface-2 rounded-card flex flex-col items-start gap-3 p-3">
+              <Field
+                label={t("returnDate")}
+                htmlFor="return-date"
+                hint={t("returnHint", {
+                  first: f.date(`${review.first}T12:00:00`),
+                  last: f.date(`${review.last}T12:00:00`),
+                })}
+              >
+                <DateField
+                  id="return-date"
+                  label={t("returnDate")}
+                  value={choice.date}
+                  min={review.first}
+                  max={review.last}
+                  disabled={busy}
+                  onChange={(date) => {
+                    confirm.reset();
+                    setChoice({ date, key: crypto.randomUUID() });
+                  }}
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={busy || choice.date < review.first || choice.date > review.last}
+                onClick={() => confirm.mutate(choice)}
+              >
+                {t("confirmReturn")}
+              </Button>
+              {confirm.isError ? (
+                <p role="alert" className="text-danger text-sm">
+                  {returnError === 409 || returnError === 423
+                    ? t("returnBlocked")
+                    : returnError === 422
+                      ? t("returnInvalid")
+                      : t("returnRetry")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <fieldset>
             <legend className="mb-2 text-sm font-medium">{t("reclassify")}</legend>
             <div className="flex flex-wrap gap-1.5">
@@ -188,7 +253,7 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
                   variant={k === current ? "soft" : "outline"}
                   aria-pressed={k === current}
                   onClick={() => classify.mutate(k)}
-                  disabled={classify.isPending}
+                  disabled={busy || (k === "auto_reply" && Boolean(review))}
                 >
                   {t(`class.${k}`)}
                 </Button>

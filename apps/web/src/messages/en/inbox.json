@@ -1,7 +1,7 @@
 {
   "inbox": {
     "title": "Reply inbox",
-    "description": "Every reply, auto-classified; any reply stops that person's sequence and “interested” creates a task for you.",
+    "description": "A personal reply stops the sequence. An auto-reply can delay the next step. Review uncertain return dates before the sequence continues.",
     "filter": "Filter by class",
     "needsReview": "Needs review",
     "mine": "Assigned to me",
@@ -17,6 +17,13 @@
     "ourStep": "Our message · step {n, number}",
     "reclassify": "Correct class",
     "reclassified": "Classification corrected",
+    "returnDate": "Return date",
+    "returnHint": "Check the message and choose a date from {first} through {last}. Confirming lets the current sequence continue on or after that date.",
+    "confirmReturn": "Confirm return date",
+    "returnConfirmed": "Confirmed return date is {date}.",
+    "returnRetry": "We couldn’t confirm this change. Your date is still selected. Retry to check the same request.",
+    "returnBlocked": "This sequence can’t continue from this reply. Check the latest reply, contact preferences and campaign status.",
+    "returnInvalid": "Choose a valid return day within the current date range. Refresh if the day has changed.",
     "snoozeUntil": "“Not now” until",
     "snoozeHint": "Leave empty to use the organization default",
     "assignee": "Follow-up owner",
