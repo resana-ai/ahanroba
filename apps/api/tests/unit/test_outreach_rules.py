@@ -99,7 +99,9 @@ def test_default_templates_pass_lint() -> None:
 
 def test_lint_requires_provenance_and_unsubscribe() -> None:
     report = lint("سلام {{first_name}}", channel=Channel.EMAIL, kind=TemplateKind.OUTREACH)
-    kinds = {v["kind"] for v in report.as_dict()["violations"]}
+    violations = report.as_dict()["violations"]
+    assert isinstance(violations, list)
+    kinds = {v["kind"] for v in violations}
     assert {"missing_provenance_block", "missing_unsubscribe_block"} <= kinds
     assert not report.passed
 

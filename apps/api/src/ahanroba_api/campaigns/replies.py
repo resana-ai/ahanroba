@@ -20,9 +20,11 @@ from ahanroba_api.domain.enums import (
 )
 from ahanroba_api.domain.replies import (
     Classification,
+    UnclearDateError,
+    date_field,
     effects_for,
+    explicit_return,
     from_model,
-    model_date,
     reconcile,
 )
 from ahanroba_api.models import (
@@ -47,7 +49,6 @@ from ahanroba_api.services.core import (
 )
 from ahanroba_common.events import CampaignReplied
 from ahanroba_common.ids import new_id
-from ahanroba_common.jalali import stated_date
 from ahanroba_common.platform import CoreError, CoreUnavailable
 
 log = structlog.get_logger()
@@ -63,26 +64,37 @@ async def classify(services: Services, text: str, org_id: str) -> Classification
         model = from_model(out)
     except CoreError, CoreUnavailable, ValueError:
         model = None
-    result = reconcile(model, text)
-    if result.klass == ReplyClass.AUTO_REPLY:
+    return await _with_return_date(services, text, org_id, reconcile(model, text))
+
+
+async def _with_return_date(
+    services: Services, text: str, org_id: str, result: Classification
+) -> Classification:
+    if result.klass != ReplyClass.AUTO_REPLY or result.needs_review or not text:
+        return result
+    try:
         returned = await return_date(services, text, org_id, result.return_date)
-        result = replace(result, return_date=returned)
-    return result
+    except UnclearDateError:
+        return replace(result, return_date=None, needs_review=True)
+    return replace(result, return_date=returned)
 
 
 async def return_date(
     services: Services, text: str, org_id: str, hint: date | None = None
 ) -> date | None:
     today = now().date()
-    found = stated_date(text, today) or hint
+    stated = explicit_return(text, today)
+    if stated and hint and stated != hint:
+        raise UnclearDateError
+    found = stated or hint
     if found is None:
         try:
             out, _ = await services.platform.chat_json(
                 "prompts/ahanroba/ooo_date_extractor", {"text": text}, org_id=org_id
             )
-            found = model_date(out.get("return_date"), out.get("return_date_jalali"))
         except CoreError, CoreUnavailable, ValueError:
             return None
+        found = date_field(out, "return_date")
     if found is None or found <= today or found > today + timedelta(days=MAX_OOO_DAYS):
         return None
     return found
@@ -229,7 +241,8 @@ async def apply(
                 except CoreError, CoreUnavailable:
                     log.warning("stop_enrollment_failed", enrollment_id=enrollment.id)
         elif (
-            services.settings.can_send
+            not c.needs_review
+            and services.settings.can_send
             and campaign.core_sequence_id
             and enrollment.core_enrollment_id
         ):
@@ -344,8 +357,8 @@ async def handle_inbound(
     except CoreError, CoreUnavailable:
         text = ""
     if data.get("kind") == "auto_reply":
-        returns = await return_date(services, text, tenant_id) if text else None
-        c = Classification(ReplyClass.AUTO_REPLY, 1.0, return_date=returns, source="header")
+        header = Classification(ReplyClass.AUTO_REPLY, 1.0, source="header")
+        c = await _with_return_date(services, text, tenant_id, reconcile(header, text))
     else:
         c = await classify(services, text, tenant_id) if text else reconcile(None, "")
     return await apply(
