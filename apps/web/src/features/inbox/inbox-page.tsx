@@ -31,6 +31,7 @@ import { getJson, qs, type Schemas, sendJson } from "@/lib/api/client";
 import { useFormat } from "@/lib/format";
 import { useMemberName, useMembers } from "@/lib/members";
 import { type Page, usePaged } from "@/lib/paged";
+import { tehranDay } from "@/lib/tehran-time";
 import { useAction } from "@/lib/use-api";
 
 type Reply = Schemas["ReplyOut"];
@@ -145,7 +146,7 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
       <ol className="flex flex-col gap-3">
         {(
           r.outbound as {
-            step: number;
+            step: number | null;
             channel: string;
             status: string;
             at: string;
@@ -156,7 +157,7 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
             <div className="rounded-card bg-accent-soft max-w-[85%] rounded-se-sm px-4 py-2 text-sm">
               <p className="text-muted mb-1 flex items-center gap-1 text-xs">
                 <Send className="size-3" aria-hidden />
-                {t("ourStep", { n: m.step })} · {f.date(m.at, true)}
+                {m.step === null ? t("direct") : t("ourStep", { n: m.step })} · {f.date(m.at, true)}
               </p>
               {m.preview ? (
                 <p className="line-clamp-4 whitespace-pre-line">{m.preview}</p>
@@ -195,12 +196,7 @@ function ThreadView({ id, onClose }: { id: string; onClose: () => void }) {
             </div>
             <div className="mt-3 max-w-56">
               <Field label={t("snoozeUntil")} htmlFor="snooze" hint={t("snoozeHint")}>
-                <DateField
-                  id="snooze"
-                  value={snooze}
-                  onChange={setSnooze}
-                  min={new Date().toISOString().slice(0, 10)}
-                />
+                <DateField id="snooze" value={snooze} onChange={setSnooze} min={tehranDay()} />
               </Field>
             </div>
           </fieldset>
@@ -351,7 +347,7 @@ export function InboxPage() {
                 <ArrowRight className="ltr:rotate-180" aria-hidden />
                 {t("backToList")}
               </Button>
-              <ThreadView id={selected} onClose={() => setSelected(null)} />
+              <ThreadView key={selected} id={selected} onClose={() => setSelected(null)} />
             </>
           ) : (
             <Card className="text-muted flex min-h-96 items-center justify-center p-8 text-center text-sm">
