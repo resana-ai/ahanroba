@@ -11,6 +11,7 @@
 | [برنامه‌ریزی برای جست‌وجوی نیرو](features.md#topic-sourcing-review) | کارشناس جذب از صفحهٔ اصلی آهنربا شروع می‌کند. سازمان باید به رسانا متصل و دستیار فعال باشد. |
 | [ذخیرهٔ پروفایل از مرورگر](features.md#topic-profile-capture) | کارشناس جذب در «تنظیمات ← همراه مرورگر» افزونه را به سازمان درست وصل می‌کند. |
 | [ورود گروهی سوابق](features.md#topic-resume-import) | کارشناس جذب با فایل‌های مجاز و اطلاعات منبع به «ورود داده‌ها ← ورود جدید» می‌رود. |
+| [بررسی پروندهٔ ذخیره‌شده در بانک استعداد](features.md#topic-talent-bank) | کارشناس جذب برای مرور پرونده‌های موجود در سازمان، «بانک استعداد» را باز می‌کند. برای پیدا کردن افراد تازه به بخش «جست‌وجو» بروید. |
 | [جست‌وجو و ذخیرهٔ معیارها](features.md#topic-search-and-save) | کارشناس جذب در بخش «جست‌وجو» به سوابق سازمان دسترسی دارد. شبکهٔ رسانا باید جداگانه فعال باشد. |
 | [مأموریت جست‌وجوی هوشمند](features.md#topic-agent-mission) | اگر دستیار جست‌وجو فعال باشد، کارشناس جذب به «مأموریت‌ها ← مأموریت جدید» می‌رود. |
 | [سامان‌دهی فهرست منتخب](features.md#topic-talent-pools) | کارشناس جذب با یک موقعیت شغلی و چند گزینهٔ اولیه، بخش «گروه‌ها» را باز می‌کند. |
@@ -134,6 +135,44 @@
 - [`GET /v1/imports/{batch_id}/errors`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=api&item=get+%2Fv1%2Fimports%2F%7Bbatch_id%7D%2Ferrors)
 
 [صفحهٔ تعاملی](../../explore.html?lang=fa#guide/resume-import) · [همهٔ قابلیت‌ها](features.md)
+
+<a id="topic-talent-bank"></a>
+
+## بررسی پروندهٔ ذخیره‌شده در بانک استعداد
+
+<p align="center"><img src="../figures/guide-talent-bank.svg" alt="بررسی پروندهٔ ذخیره‌شده در بانک استعداد" width="496"></p>
+
+کارشناس جذب برای مرور پرونده‌های موجود در سازمان، «بانک استعداد» را باز می‌کند. برای پیدا کردن افراد تازه به بخش «جست‌وجو» بروید.
+
+### مراحل انجام
+
+1. نام، عنوان شغلی یا مهارت را بنویسید.
+2. در «فیلترها» منبع یا وضعیت قابلیت تماس را انتخاب کنید.
+3. پروندهٔ فرد را باز کنید و «منشأ داده» و «قابلیت تماس» را کنار هم بررسی کنید.
+
+### نمونهٔ عملی
+
+لیلا در بانک استعداد منبع «رزومه‌ی بارگذاری‌شده» را انتخاب می‌کند و پروندهٔ آوا کارتر را باز می‌کند. آوا عضو گروه طراحی محصول است، اما در پرونده‌اش «غیرقابل تماس» دیده می‌شود.
+
+لیلا در بخش «منشأ داده» می‌بیند که اطلاعات از رزومهٔ بارگذاری‌شده آمده است. آوا را به کمپین اضافه نمی‌کند، چون عضویت در گروه به‌تنهایی مجوز ارسال پیام نیست.
+
+### بررسی نتیجه
+
+منشأ داده نشان می‌دهد اطلاعات از کجا آمده است. پیش از برنامه‌ریزی برای تماس ببینید کدام راه ارتباطی مجاز است. فردی را که «غیرقابل تماس» است وارد کمپین نکنید.
+
+> **نکتهٔ کاربردی**
+>
+> اگر نام آشنایی را پیدا نمی‌کنید، پیش از وارد کردن دوبارهٔ رزومه، «وضعیت» را روی «بایگانی» بگذارید. فهرست پیش‌فرض پرونده‌های بایگانی را نشان نمی‌دهد.
+
+### رابط‌ها و ابزارهای این کار
+
+- [`GET /v1/talent`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent)
+- [`GET /v1/talent/{talent_id}`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent%2F%7Btalent_id%7D)
+- [`GET /v1/talent/{talent_id}/contactability`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent%2F%7Btalent_id%7D%2Fcontactability)
+- [`ahanroba.list_records`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=tools&item=read+ahanroba.list_records)
+- [`ahanroba.get_talent`](../../../apps/web/public/reference/index.html?lang=fa&product=ahanroba&section=tools&item=read+ahanroba.get_talent)
+
+[صفحهٔ تعاملی](../../explore.html?lang=fa#guide/talent-bank) · [همهٔ قابلیت‌ها](features.md)
 
 <a id="topic-search-and-save"></a>
 

@@ -11,6 +11,7 @@ Find people with customer support experience. Save the filters, inspect duplicat
 | [Plan the next sourcing step](features.md#topic-sourcing-review) | Recruiters open the Ahanroba home page with an organization linked to Resana and Copilot enabled. |
 | [Save a profile from the browser](features.md#topic-profile-capture) | Recruiters use Settings → Companion with the browser companion installed and connected to the correct workspace. |
 | [Import existing records](features.md#topic-resume-import) | Recruiters open Imports → New import with authorized files and information about their source. |
+| [Check a saved talent record](features.md#topic-talent-bank) | Recruiters open Talent bank to review people already on file with the organization. Use Search separately to look for new prospects. |
 | [Find qualified profiles](features.md#topic-search-and-save) | Recruiters open Search with access to their own records. The Resana network requires separate availability. |
 | [Run a sourcing mission](features.md#topic-agent-mission) | Recruiters start in Missions → New mission when the search agent is available. |
 | [Organize a shortlist](features.md#topic-talent-pools) | Recruiters open Pools with a role and a list of possible candidates. |
@@ -134,6 +135,44 @@ Review the result before placing people in a campaign. Leave uncertain contact p
 - [`GET /v1/imports/{batch_id}/errors`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=api&item=get+%2Fv1%2Fimports%2F%7Bbatch_id%7D%2Ferrors)
 
 [Interactive chapter](../../explore.html?lang=en#guide/resume-import) · [All features](features.md)
+
+<a id="topic-talent-bank"></a>
+
+## Check a saved talent record
+
+<p align="center"><img src="../figures/guide-talent-bank.svg" alt="Check a saved talent record" width="496"></p>
+
+Recruiters open Talent bank to review people already on file with the organization. Use Search separately to look for new prospects.
+
+### Steps
+
+1. Enter a name, headline or skill.
+2. Open Filters and choose a source or contactability status.
+3. Select a person and compare Provenance with Contactability on the profile.
+
+### Worked example
+
+Leila filters the bank by Uploaded CV and opens Ava Carter’s profile. Ava belongs to the Product design pool, but her profile says Not contactable.
+
+Leila checks the uploaded CV entry under Provenance and leaves Ava off the campaign. Pool membership alone gives no permission to send a message.
+
+### Check the result
+
+Provenance tells you where the information came from. Check which channels the profile allows before planning outreach. Leave anyone marked Not contactable out of the campaign.
+
+> **Field note**
+>
+> If a familiar name is missing, set Status to Archived before importing the CV again. The default list hides archived records.
+
+### Related API operations and tools
+
+- [`GET /v1/talent`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent)
+- [`GET /v1/talent/{talent_id}`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent%2F%7Btalent_id%7D)
+- [`GET /v1/talent/{talent_id}/contactability`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=api&item=get+%2Fv1%2Ftalent%2F%7Btalent_id%7D%2Fcontactability)
+- [`ahanroba.list_records`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=tools&item=read+ahanroba.list_records)
+- [`ahanroba.get_talent`](../../../apps/web/public/reference/index.html?lang=en&product=ahanroba&section=tools&item=read+ahanroba.get_talent)
+
+[Interactive chapter](../../explore.html?lang=en#guide/talent-bank) · [All features](features.md)
 
 <a id="topic-search-and-save"></a>
 

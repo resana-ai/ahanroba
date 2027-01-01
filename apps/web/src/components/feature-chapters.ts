@@ -16,6 +16,11 @@ export const chapters = [
     "fa": "ورود گروهی سوابق"
   },
   {
+    "id": "talent-bank",
+    "en": "Check a saved talent record",
+    "fa": "بررسی پروندهٔ ذخیره‌شده در بانک استعداد"
+  },
+  {
     "id": "search-and-save",
     "en": "Find qualified profiles",
     "fa": "جست‌وجو و ذخیرهٔ معیارها"

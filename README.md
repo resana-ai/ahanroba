@@ -7,7 +7,7 @@
 Ahanroba gives sourcing teams a place to search profiles, keep promising candidates together and remember why someone looked right for a role. Ask AI to draft a personal introduction, then check the details and recipients before outreach.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="12 Guides" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="13 Guides" height="28"></a>
 <a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="155 API" height="28"></a>
 <a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
 <a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="68 MCP tools" height="28"></a>
@@ -22,7 +22,7 @@ Ahanroba gives sourcing teams a place to search profiles, keep promising candida
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Build a talent pool you can return to with confidence. Talent pools, sourcing mi
 
 Find people with customer support experience. Save the filters, inspect duplicate profiles and create a small pool. Draft a message for one recipient first and review both the source and permission to contact them.
 
-![Ahanroba workspace in English](docs/images/workspace.png)
+**[Review the private Product design pool with ten new people and check who is contactable.](docs/guide/en/features.md#topic-talent-pools)**
+
+![Review the private Product design pool with ten new people and check who is contactable.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,26 +62,26 @@ Find people with customer support experience. Save the filters, inspect duplicat
 | 2 | [Organize a shortlist](docs/guide/en/features.md#topic-talent-pools) | Compare the pool count with the shortlist and check who can view it. |
 | 3 | [Review a campaign for release](docs/guide/en/features.md#topic-campaign-approval) | Read the exact message and audience. Send it back for changes if either is wrong. |
 
-**[Search the talent bank by name, skill or job title and check who can be contacted.](docs/guide/en/features.md)**
+**[Search the talent bank by name, headline or skill and check contactability.](docs/guide/en/features.md#topic-talent-bank)**
 
-![Search the talent bank by name, skill or job title and check who can be contacted.](docs/images/workflow.png)
+![Search the talent bank by name, headline or skill and check contactability.](docs/images/workflow.png)
 
 > [!TIP]
 > **The approved audience excludes suppressed contacts.** Recheck exclusions against the final campaign audience. Review the contact source, delivery window and sender account. Keep the campaign paused if the subscription has expired or a recipient has opted out.
 
 Check both an active subscription and funded seats. Agency requires at least three seats. A seat change adjusts the remaining term by seat-days. Plan allowances belong to the workspace. Without a current subscription, Core returns zero entitlements.
 
-**[Review a designer’s skills, pool membership and résumé source.](docs/guide/en/features.md)**
+**[Check a designer’s skills, pool membership and résumé source alongside the contact restriction.](docs/guide/en/features.md#topic-talent-bank)**
 
-![Review a designer’s skills, pool membership and résumé source.](docs/images/detail.png)
+![Check a designer’s skills, pool membership and résumé source alongside the contact restriction.](docs/images/detail.png)
 
 ### Start from the right shortlist
 
-A search finds people across the talent bank. Open a pool when you want a list you can return to with teammates. Check contact permission on each profile before drafting an introduction.
+Five of these six pools are empty. Product design has ten people and is marked Only me. If colleagues need to review candidates, create a team pool for the profiles you can share. Check contactability separately before drafting an introduction.
 
-**[Compare six talent pools and open a shortlist by role.](docs/guide/en/features.md)**
+**[Find the populated Product design shortlist among six private pools.](docs/guide/en/features.md#topic-talent-pools)**
 
-![Compare six talent pools and open a shortlist by role.](docs/images/page.png)
+![Find the populated Product design shortlist among six private pools.](docs/images/page.png)
 
 ## AI agents and human review
 
@@ -122,9 +124,9 @@ sequenceDiagram
 > [!CAUTION]
 > A person can appear in more than one pool. Check exclusions again before delivery so a merged profile cannot bring an opted-out contact back into the audience.
 
-**[Check who owns the next follow-up, which candidate it concerns and when it is due.](docs/guide/en/features.md)**
+**[Check the candidates and due dates for your own open follow-ups and reminders.](docs/guide/en/features.md#topic-daily-follow-ups)**
 
-![Check who owns the next follow-up, which candidate it concerns and when it is due.](docs/images/context.png)
+![Check the candidates and due dates for your own open follow-ups and reminders.](docs/images/context.png)
 
 ## System design
 
@@ -154,7 +156,7 @@ flowchart LR
 
 </details>
 
-**155 documented HTTP operations** · **68 MCP tools** · **2 guided workflows** · **12 feature guides**
+**155 documented HTTP operations** · **68 MCP tools** · **2 guided workflows** · **13 feature guides**
 
 Use the [interface inventory](docs/guide/en/interfaces.md) to identify the operation and its product. The [interactive reference](apps/web/public/reference/index.html) includes the exported request and response definitions. A registered tool still needs the relevant user's access and an enabled product.
 
